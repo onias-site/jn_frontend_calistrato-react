@@ -19,8 +19,9 @@ type Tab = 'viewed' | 'unwanted';
 // o mês da API que lista todas as visualizações do recrutador, de qualquer mês ("Listar todos")
 const ALL_MONTHS = 'all';
 
-// as linhas de cada página do grid quando "Listar todos" está marcado
-const ALL_MONTHS_PAGE_SIZE = 50;
+// as linhas de cada página do grid, com ou sem "Listar todos" (desde 2026-11-30; antes, só o "Listar todos" tinha 50 e o mês
+// escolhido ficava com as 10 do padrão)
+const VIEWED_RESUMES_PAGE_SIZE = 50;
 
 const messages: Record<Exclude<Situation, 'loaded' | 'notLogged'>, string> = {
     loading: 'Carregando os currículos visualizados...',
@@ -141,7 +142,7 @@ export const ViewedResumesOfTheMonth = () => {
             singularTitle={singularTitle}
             pluralTitle={pluralTitle}
             moveLabel={moves[gridTab].label}
-            pageSize={listAll ? ALL_MONTHS_PAGE_SIZE : undefined}
+            pageSize={VIEWED_RESUMES_PAGE_SIZE}
             onSelect={setSelected}
             onEdit={setEditing}
             onMove={setMoving}
