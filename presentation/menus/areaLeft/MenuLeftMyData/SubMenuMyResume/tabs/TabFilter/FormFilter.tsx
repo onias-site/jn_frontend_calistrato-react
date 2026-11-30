@@ -11,13 +11,13 @@ export interface TabOptionsProps {}
 export interface ITabOptionsStore {
     temporallyJobTime: number;
     disponibility: number;
-    experience: number;
+    experience: number | string;
     travel: boolean;
     pcd: boolean;
 
     setTemporallyJobTime: (temporallyJobTime: number) => void;
     setDisponibility: (disponibility: number) => void;
-    setExperience: (experience: number) => void;
+    setExperience: (experience: number | string) => void;
     setTravel: (travel: boolean) => void;
     setPcd: (pcd: boolean) => void;
     loadFromSavedResume: (resume: any) => void;
@@ -39,7 +39,9 @@ const isOutOfRange = (value: any, maxValue: number) => {
 export const TabOptionsStore = create<ITabOptionsStore>((set, get) => ({
     temporallyJobTime: 0,
     disponibility: 0,
-    experience: 0,
+    // o "primeiro emprego" nasce desmarcado e o campo vazio: a pessoa tem de informar os anos de experiência (1 ou mais)
+    // ou marcar a opção
+    experience: '',
     travel: false,
     pcd: false,
     // o backend grava o ano em que a experiência começou (VisJsonTransformerExperienceStartYear): a tela mostra os anos
@@ -66,7 +68,7 @@ export const TabOptionsStore = create<ITabOptionsStore>((set, get) => ({
     },
     setPcd: (pcd: any) => set({ pcd }),
     setTravel: (travel: any) => set({ travel }),
-    setExperience: (experience: number) => set({ experience }),
+    setExperience: (experience: number | string) => set({ experience }),
     setDisponibility: (disponibility: number) => set({ disponibility }),
     setTemporallyJobTime: (temporallyJobTime: number) => set({ temporallyJobTime }),
 }));
@@ -99,7 +101,7 @@ export const TabOptions: React.FC<TabOptionsProps> = ({}) => {
                 textFieldLabel="Anos de experiência"
                 setValue={setExperience}
                 value={experience}
-                defaultValue={1}
+                minValue={1}
                 maxValue={maxExperience}
             />
             <IntegerFieldComponent

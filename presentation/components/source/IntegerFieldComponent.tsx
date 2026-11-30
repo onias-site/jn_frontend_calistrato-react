@@ -8,7 +8,8 @@ export interface IntegerFieldProps {
     setValue: (value: any) => void;
     textFieldLabel: string;
     checkBoxLabel: string;
-    defaultValue: number;
+    // valor posto ao desmarcar; sem ele, o campo volta vazio e a pessoa tem de digitar o número
+    defaultValue?: number;
     // menor valor aceito; sem ele, o próprio valor padrão é o mínimo
     minValue?: number;
     maxValue: number;
@@ -24,7 +25,7 @@ export interface IntegerFieldProps {
  * campo sumia).
  */
 export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ explanation, setValue, defaultValue, minValue, textFieldLabel, checkBoxLabel, value, maxValue }) => {
-    const min = minValue ?? defaultValue;
+    const min = minValue ?? defaultValue ?? 1;
     const number = Number(value);
     const isInvalid = () => value === '' || number < min || number > maxValue;
     const checked = value === 0;
@@ -38,7 +39,7 @@ export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ explanation
         <div className="mb-4">
             <div className="flex min-w-0 items-start gap-2">
                 <HelpButton title={checkBoxLabel} explanation={explanation} />
-                <Checkbox className="min-w-0" checked={checked} onChange={(e) => (e.currentTarget.checked ? setValue(0) : setValue(defaultValue))} label={checkBoxLabel} />
+                <Checkbox className="min-w-0" checked={checked} onChange={(e) => (e.currentTarget.checked ? setValue(0) : setValue(defaultValue ?? ''))} label={checkBoxLabel} />
             </div>
 
             {!checked && (
