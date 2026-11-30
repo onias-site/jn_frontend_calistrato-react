@@ -604,7 +604,7 @@ const SubMenuMyResume = () => {
 
     const statusButtons = <ResumeStatusButtons resumeStatus={resumeStatus} setResumeStatus={setResumeStatus} />;
 
-    // edição de currículo já salvo: cada aba, menos a última, ganha o "Salvar dados", igual ao da última
+    // edição de currículo já salvo: cada aba, menos a primeira e a última, ganha o "Salvar dados", igual ao da última
     const saveFromAnyTab = () => {
         const typedResumeText = stateResume.resumeText || '';
         const skillsOutdated = isTechResume(stateResume) && !!typedResumeText.trim() && typedResumeText !== stateSubMenuMyResume.skillsLoadedFromText;
@@ -613,7 +613,7 @@ const SubMenuMyResume = () => {
         }
         return requestSave();
     };
-    const saveShortcutButton = isEditing ? { label: 'Salvar dados', icon: <IconSave className="h-4 w-4" />, onClick: saveFromAnyTab } : undefined;
+    const saveShortcutButton = isEditing ? { label: 'Salvar dados', icon: <IconSave className="h-4 w-4" />, onClick: saveFromAnyTab, hiddenOnFirstTab: true } : undefined;
 
     return (
         <div>

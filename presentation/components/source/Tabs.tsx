@@ -49,6 +49,8 @@ export interface TabsShortcutButton {
     label: string;
     icon?: React.ReactNode;
     onClick: () => string[] | void;
+    // o atalho não aparece na primeira aba (desde 2026-11-30, o "Salvar dados" do currículo)
+    hiddenOnFirstTab?: boolean;
 }
 
 /**
@@ -221,7 +223,7 @@ export const Tabs: React.FC<TabsProps> = ({
                     )}
                     <div className="hidden sm:block sm:flex-1" />
                     {isLastTab && lastButtonSiblings && <div className="flex shrink-0 gap-3">{lastButtonSiblings}</div>}
-                    {!isLastTab && shortcutButton && (
+                    {!isLastTab && shortcutButton && !(shortcutButton.hiddenOnFirstTab && activeIndex == 0) && (
                         <button
                             onClick={() => {
                                 setAttempted(true);
