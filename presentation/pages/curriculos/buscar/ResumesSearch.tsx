@@ -187,7 +187,12 @@ export const ResumesSearch = () => {
         const requestSkillsToBackEnd = { excludedSkill: skillState.getWordsFromGroup(REQUIRED_SKILLS), text };
         const callbacks: any = {};
         callbacks[200] = (response: any) => {
-            skillState.setGroups(skillGroupsFromText(response) as any, getImplicitSkills);
+            // o backend só exclui pela palavra, e as obrigatórias restauradas do link (ex.: as do /salvarVaga) trazem como
+            // palavra o nome da skill: "APACHE KAFKA" ou "MICROSSERVIÇOS" no texto voltavam como desejáveis de uma skill já
+            // obrigatória (KAFKA, MICROSERVICES). Desde 2026-11-30 a comparação é também pela skill
+            const requiredSkillNames = new Set(skillState.getWordsFromGroup(REQUIRED_SKILLS).map((item: any) => item.skill));
+            const notYetRequired = (response.skill || []).filter((item: any) => !requiredSkillNames.has(item.skill));
+            skillState.setGroups(skillGroupsFromText({ ...response, skill: notYetRequired }) as any, getImplicitSkills);
             skillState.setContext({ ...response, requestSkillsToBackEnd, cacheHash });
             setLoadingSkills(false);
         };
