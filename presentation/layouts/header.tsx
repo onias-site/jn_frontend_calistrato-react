@@ -99,8 +99,6 @@ const Header = () => {
             router.push('/');
         });
     }, []);
-    // fechar a última aba do site (ou o navegador) faz o logout, sem diálogo de confirmação
-    useEffect(() => JnAjax.logoutWhenTheLastTabCloses(), []);
     const loggedEmailRef = useRef('');
     loggedEmailRef.current = loggedEmail;
     const userName = loggedEmail;
