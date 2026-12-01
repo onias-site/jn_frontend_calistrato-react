@@ -7,6 +7,7 @@ import { GridPagination, paginate } from '@/presentation/components/source/GridP
 import { ConfirmModal } from '@/presentation/components/source/ConfirmModal';
 import { notify } from '@/presentation/components/source/notify';
 import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
+import { NoPositionsMessage } from './NoPositionsMessage';
 import { resumeTypeLabelOf } from '@/presentation/menus/areaLeft/MenuLeftMyData/SubMenuMyResume/ResumePreview';
 import {
     contactHref,
@@ -168,7 +169,7 @@ export const PositionsOfTheResume = () => {
 
     if (situation != 'loaded') return <div className="panel mt-6">{messages[situation]}</div>;
 
-    if (positions.length == 0) return <div className="panel mt-6">Nenhuma vaga aberta aos candidatos combina com o seu currículo agora. Volte em outro momento.</div>;
+    if (positions.length == 0) return <NoPositionsMessage />;
 
     // paginado desde 2026-11-25, com o rodapé dos outros grids; mudar de página volta ao topo da lista
     const { pageRows } = paginate(positions, page);
