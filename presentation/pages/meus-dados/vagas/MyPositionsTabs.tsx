@@ -32,7 +32,7 @@ export const MyPositionsTabs = () => {
                     Vagas compatíveis
                 </Tabs.Tab>
                 <Tabs.Tab value="posts" className="whitespace-nowrap font-semibold">
-                    Vagas publicadas na semana
+                    Posts do linkedin
                 </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="positions">
