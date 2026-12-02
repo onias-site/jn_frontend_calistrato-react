@@ -7,6 +7,7 @@ import { GridPagination, paginate } from '@/presentation/components/source/GridP
 import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
 import { JobPostingOfTheResume, newestPostsFirst, publishedAtLabel, weekLabel } from './resumeJobPostingsData';
 import { JobPostingTextPiece, jobPostingTextPieces } from './jobPostingTextLinks';
+import { WhyISeeThisJobPosting } from './WhyISeeThisJobPosting';
 
 // cada vaga já chega com o texto partido em pedaços de texto e de contato, partido uma vez só, ao carregar
 type JobPostingWithPieces = JobPostingOfTheResume & { pieces: JobPostingTextPiece[] };
@@ -40,7 +41,8 @@ const JOB_POSTINGS_URI = 'resume/{email}/job-postings';
 /**
  * Meus dados → Minhas vagas, aba "Vagas publicadas" (?tab=posts, desde 2026-12-01): as vagas que o suporte publicou nesta
  * semana (de domingo a sábado) e cuja busca de currículos achou o currículo do candidato logado, as mais recentes
- * primeiro, cada uma com o texto (os contatos clicáveis, desde 2026-12-02) e o momento da publicação. A lista é lida pelo id do currículo; por isso exige login.
+ * primeiro, cada uma com o texto (os contatos clicáveis, desde 2026-12-02), o momento da publicação e, desde 2026-12-02, o link "Porque vejo esta vaga"
+ * (WhyISeeThisJobPosting). A lista é lida pelo id do currículo; por isso exige login.
  * Um candidato sem currículo é convidado a cadastrá-lo; um com o currículo inativo (a API responde 301), a reativá-lo.
  */
 export const JobPostingsOfTheResume = () => {
@@ -133,6 +135,7 @@ export const JobPostingsOfTheResume = () => {
                 <div key={jobPosting.id} className="panel space-y-2">
                     <div className="text-sm text-gray-600 dark:text-gray-400">Publicada em {publishedAtLabel(jobPosting.timestamp)}</div>
                     <JobPostingText pieces={jobPosting.pieces} />
+                    <WhyISeeThisJobPosting description={jobPosting.description || ''} />
                 </div>
             ))}
             <GridPagination total={jobPostings.length} page={page} onChange={changePage} />
