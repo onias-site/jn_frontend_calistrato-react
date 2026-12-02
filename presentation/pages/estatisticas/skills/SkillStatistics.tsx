@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import PageTitle from '@/presentation/layouts/page-title';
 import { useRouter } from 'next/navigation';
-import { Checkbox, Pagination, Popover, SegmentedControl, Select, Table } from '@mantine/core';
+import { Checkbox, MultiSelect, Pagination, Popover, SegmentedControl, Select, Table } from '@mantine/core';
 import IconCaretDown from '@/presentation/icons/icon-caret-down';
 import IconCircleCheck from '@/presentation/icons/icon-circle-check';
 import IconXCircle from '@/presentation/icons/icon-x-circle';
@@ -28,16 +28,21 @@ import { dddRegions } from '@/presentation/components/regions/dddRegions';
 import {
     MonthTotal,
     SkillTotal,
+    SkillWithMonths,
+    evolutionSeries,
     firstOfLastMonths,
     monthLabel,
     monthsBetween,
     parseMonths,
     parseSkills,
+    parseYearMonths,
+    peakMonth,
     percentLabel,
     pieSlices,
     pieTotal,
     requirementsLabel,
     skillLabel,
+    totalOfTheMonths,
 } from './skillStatisticsData';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -274,6 +279,176 @@ const SkillsPie = ({ skills, vacancies }: { skills: SkillTotal[]; vacancies: num
                                 </p>
                             )}
                         </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+};
+
+/** Quantas habilidades o painel da evolução compara de uma vez: mais linhas que isso não se distinguem no gráfico. */
+const EVOLUTION_MAX_SKILLS = 8;
+
+/**
+ * A evolução das habilidades (desde 2026-12-02): um accordion, independente dos filtros do topo, com um combo de
+ * habilidades (autocomplete e seleção múltipla). Cada habilidade escolhida busca, por id, os seus meses em todas as
+ * regiões e senioridades (statistics/skills/months) e ganha uma linha no gráfico e uma linha na tabela.
+ */
+const SkillsEvolution = () => {
+    const [expanded, setExpanded] = useState(false);
+    const [optionsSituation, setOptionsSituation] = useState<Situation>('idle');
+    const [options, setOptions] = useState<string[]>([]);
+    const [chosen, setChosen] = useState<string[]>([]);
+    const [monthsBySkill, setMonthsBySkill] = useState<{ [skill: string]: MonthTotal[] }>({});
+    const [failedSkills, setFailedSkills] = useState<string[]>([]);
+    const [range, setRange] = useState('all');
+
+    const loadOptions = () => {
+        if (optionsSituation == 'loading' || optionsSituation == 'loaded') return;
+        setOptionsSituation('loading');
+        const callbacks: any = { withoutSession: true };
+        callbacks[200] = (response: any) => {
+            setOptions(response.skills || []);
+            setOptionsSituation('loaded');
+        };
+        callbacks['onUnexpectedHttpStatus'] = () => setOptionsSituation('error');
+        JnAjax.doAPersistedRequest('statistics/skills/names', callbacks, API, JnAjax.PERSISTED_REQUEST_LIFETIME);
+    };
+
+    const toggle = () => {
+        const opening = !expanded;
+        setExpanded(opening);
+        opening && loadOptions();
+    };
+
+    const loadMonths = (skill: string) => {
+        setFailedSkills((current) => current.filter((item) => item != skill));
+        const callbacks: any = { withoutSession: true };
+        callbacks[200] = (response: any) => setMonthsBySkill((current) => ({ ...current, [skill]: parseYearMonths(response.months) }));
+        callbacks['onUnexpectedHttpStatus'] = () => setFailedSkills((current) => [...current, skill]);
+        JnAjax.doAPersistedRequest(`statistics/skills/months?skill=${encodeURIComponent(skill)}`, callbacks, API, JnAjax.PERSISTED_REQUEST_LIFETIME);
+    };
+
+    // só a habilidade que acabou de entrar vai ao backend: as que já estavam no gráfico continuam como estão
+    const choose = (skills: string[]) => {
+        const added = skills.filter((skill) => !chosen.includes(skill) && !monthsBySkill[skill]);
+        setChosen(skills);
+        added.forEach(loadMonths);
+    };
+
+    const loadedSkills: SkillWithMonths[] = chosen.filter((skill) => monthsBySkill[skill]).map((skill) => ({ skill, months: monthsBySkill[skill] }));
+    const chosenRange = monthRanges.find((item) => item.id == range);
+    const from = chosenRange && chosenRange.count ? firstOfLastMonths(chosenRange.count) : '';
+    const { categories, series } = evolutionSeries(loadedSkills, from);
+    const lineColors = chosen.map((skill, index) => sliceColors[index % (sliceColors.length - 1)]);
+    const seriesColors = loadedSkills.map((item) => lineColors[chosen.indexOf(item.skill)]);
+    const chartOptions: any = {
+        chart: { type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
+        colors: seriesColors,
+        stroke: { width: 2, curve: 'straight' },
+        markers: { size: categories.length == 1 ? 4 : 0, hover: { size: 5 } },
+        grid: { borderColor: 'rgba(128, 128, 128, 0.2)', strokeDashArray: 3 },
+        xaxis: { categories: categories.map(monthLabel), tickAmount: Math.min(categories.length, 12), labels: { rotate: -45 } },
+        yaxis: { min: 0, forceNiceScale: true, labels: { formatter: (value: number) => `${Math.round(value)}` } },
+        legend: { show: true, position: 'bottom', showForSingleSeries: true },
+        tooltip: { shared: true, intersect: false, y: { formatter: (value: number) => `${value} ${value == 1 ? 'vaga' : 'vagas'}` } },
+    };
+
+    return (
+        <div className="mb-6 rounded border border-[#d3d3d3] dark:border-[#1b2e4b]">
+            <button type="button" className="flex w-full items-center gap-2 px-3 py-2 font-semibold" aria-expanded={expanded} onClick={toggle}>
+                <IconCaretDown className={`h-4 w-4 transition-transform ${expanded ? '' : '-rotate-90'}`} />
+                Ver evolução de habilidades em todas as regiões e senioridades
+            </button>
+            {expanded && (
+                <div className="border-t border-[#d3d3d3] p-3 dark:border-[#1b2e4b]">
+                    <p className="mb-2 flex items-center gap-1.5 text-sm text-white-dark">
+                        <IconInfoCircle className="h-4 w-4 shrink-0" />
+                        Escolha uma ou mais habilidades para ver quantas vagas pediram por cada uma, mês a mês, somando todas as regiões e senioridades.
+                    </p>
+                    {optionsSituation == 'error' && <div>Não foi possível carregar as habilidades agora. Tente de novo em alguns instantes.</div>}
+                    {optionsSituation != 'error' && (
+                        <MultiSelect
+                            aria-label="Habilidades"
+                            className="mb-3"
+                            placeholder={optionsSituation == 'loaded' ? (chosen.length ? '' : 'Digite o nome de uma habilidade') : 'Carregando as habilidades...'}
+                            data={options.map((skill) => ({ value: skill, label: skillLabel(skill) }))}
+                            value={chosen}
+                            onChange={choose}
+                            searchable
+                            clearable
+                            limit={30}
+                            maxValues={EVOLUTION_MAX_SKILLS}
+                            nothingFoundMessage="Nenhuma habilidade encontrada"
+                            disabled={optionsSituation != 'loaded'}
+                            comboboxProps={{ withinPortal: false }}
+                        />
+                    )}
+                    {chosen.length >= EVOLUTION_MAX_SKILLS && <p className="mb-2 text-sm text-white-dark">Até {EVOLUTION_MAX_SKILLS} habilidades por vez: tire uma para escolher outra.</p>}
+                    {chosen.length > 0 && (
+                        <>
+                            <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                                <span className="font-semibold">Período:</span>
+                                {monthRanges.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        className={`btn btn-sm ${range == item.id ? 'btn-primary' : 'btn-outline-primary'}`}
+                                        aria-pressed={range == item.id}
+                                        onClick={() => setRange(item.id)}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                            </div>
+                            {categories.length > 0 && <ReactApexChart type="line" height={300} options={chartOptions} series={series} />}
+                            {loadedSkills.length > 0 && categories.length == 0 && <div className="mb-3">Nenhuma vaga para estas habilidades neste período.</div>}
+                            <Table.ScrollContainer minWidth={520}>
+                                <Table striped withRowBorders={false} verticalSpacing="xs">
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th>Habilidade</Table.Th>
+                                            <Table.Th>Vagas</Table.Th>
+                                            <Table.Th>Meses com vagas</Table.Th>
+                                            <Table.Th>Mês com mais vagas</Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>
+                                        {chosen.map((skill) => {
+                                            const months = monthsBySkill[skill];
+                                            const peak = months && peakMonth(months);
+                                            return (
+                                                <Table.Tr key={skill}>
+                                                    <Table.Td>
+                                                        <span className="inline-flex items-center gap-2 font-semibold">
+                                                            <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: lineColors[chosen.indexOf(skill)] }} />
+                                                            {skillLabel(skill)}
+                                                        </span>
+                                                    </Table.Td>
+                                                    {failedSkills.includes(skill) && (
+                                                        <Table.Td colSpan={3}>
+                                                            Não foi possível carregar os meses agora.{' '}
+                                                            <button type="button" className="text-primary hover:underline" onClick={() => loadMonths(skill)}>
+                                                                Tentar de novo
+                                                            </button>
+                                                        </Table.Td>
+                                                    )}
+                                                    {!failedSkills.includes(skill) && !months && <Table.Td colSpan={3}>Carregando os meses...</Table.Td>}
+                                                    {months && months.length == 0 && <Table.Td colSpan={3}>Nenhuma vaga com esta habilidade.</Table.Td>}
+                                                    {months && months.length > 0 && (
+                                                        <>
+                                                            <Table.Td>{totalOfTheMonths(months)}</Table.Td>
+                                                            <Table.Td>{months.length}</Table.Td>
+                                                            <Table.Td>{peak ? `${monthLabel(peak.yearMonth)} (${peak.total})` : ''}</Table.Td>
+                                                        </>
+                                                    )}
+                                                </Table.Tr>
+                                            );
+                                        })}
+                                    </Table.Tbody>
+                                </Table>
+                            </Table.ScrollContainer>
+                        </>
                     )}
                 </div>
             )}
@@ -692,6 +867,7 @@ export const SkillStatistics = ({ initialSeniority = 'pleno', searchOnOpening = 
                 <div className="mb-4">
                     <TelegramGroupsAccordion />
                 </div>
+                <SkillsEvolution />
                 {situation == 'loading' && <div>Carregando as habilidades...</div>}
                 {situation == 'error' && <div>Não foi possível carregar as estatísticas agora. Tente de novo em alguns instantes.</div>}
                 {situation == 'loaded' && skills.length == 0 && <div>Nenhuma vaga encontrada para este filtro.</div>}
