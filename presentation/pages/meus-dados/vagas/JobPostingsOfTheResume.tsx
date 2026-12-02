@@ -6,6 +6,27 @@ import JnAjax from '@/app/JnAjax';
 import { GridPagination, paginate } from '@/presentation/components/source/GridPagination';
 import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
 import { JobPostingOfTheResume, newestPostsFirst, publishedAtLabel, weekLabel } from './resumeJobPostingsData';
+import { JobPostingTextPiece, jobPostingTextPieces } from './jobPostingTextLinks';
+
+// cada vaga já chega com o texto partido em pedaços de texto e de contato, partido uma vez só, ao carregar
+type JobPostingWithPieces = JobPostingOfTheResume & { pieces: JobPostingTextPiece[] };
+
+const withPieces = (jobPosting: JobPostingOfTheResume): JobPostingWithPieces => ({ ...jobPosting, pieces: jobPostingTextPieces(jobPosting.description || '') });
+
+/** O texto da vaga com os contatos (endereço da web, e-mail, WhatsApp, telefone) clicáveis, em elementos do React. */
+const JobPostingText = ({ pieces }: { pieces: JobPostingTextPiece[] }) => (
+    <p className="whitespace-pre-line break-words text-sm">
+        {pieces.map((piece, index) =>
+            piece.type == 'text' ? (
+                <React.Fragment key={index}>{piece.text}</React.Fragment>
+            ) : (
+                <a key={index} href={piece.href} target={piece.type == 'phone' ? undefined : '_blank'} rel="noopener noreferrer nofollow" className="text-primary underline">
+                    {piece.text}
+                </a>
+            ),
+        )}
+    </p>
+);
 
 type Situation = 'loading' | 'loaded' | 'notLogged' | 'noResume' | 'inactiveResume' | 'error';
 
@@ -19,19 +40,19 @@ const JOB_POSTINGS_URI = 'resume/{email}/job-postings';
 /**
  * Meus dados → Minhas vagas, aba "Vagas publicadas" (?tab=posts, desde 2026-12-01): as vagas que o suporte publicou nesta
  * semana (de domingo a sábado) e cuja busca de currículos achou o currículo do candidato logado, as mais recentes
- * primeiro, cada uma com o texto e o momento da publicação. A lista é lida pelo id do currículo; por isso exige login.
+ * primeiro, cada uma com o texto (os contatos clicáveis, desde 2026-12-02) e o momento da publicação. A lista é lida pelo id do currículo; por isso exige login.
  * Um candidato sem currículo é convidado a cadastrá-lo; um com o currículo inativo (a API responde 301), a reativá-lo.
  */
 export const JobPostingsOfTheResume = () => {
     const [situation, setSituation] = useState<Situation>('loading');
-    const [jobPostings, setJobPostings] = useState<JobPostingOfTheResume[]>([]);
+    const [jobPostings, setJobPostings] = useState<JobPostingWithPieces[]>([]);
     const [page, setPage] = useState(1);
 
     const load = () => {
         setSituation('loading');
         const callbacks: any = {};
         callbacks[200] = (response: any) => {
-            setJobPostings(newestPostsFirst(response.jobPostings || []));
+            setJobPostings(newestPostsFirst(response.jobPostings || []).map(withPieces));
             setSituation('loaded');
         };
         callbacks[404] = () => setSituation('noResume');
@@ -111,7 +132,7 @@ export const JobPostingsOfTheResume = () => {
             {pageRows.map((jobPosting) => (
                 <div key={jobPosting.id} className="panel space-y-2">
                     <div className="text-sm text-gray-600 dark:text-gray-400">Publicada em {publishedAtLabel(jobPosting.timestamp)}</div>
-                    <p className="whitespace-pre-line break-words text-sm">{jobPosting.description}</p>
+                    <JobPostingText pieces={jobPosting.pieces} />
                 </div>
             ))}
             <GridPagination total={jobPostings.length} page={page} onChange={changePage} />
