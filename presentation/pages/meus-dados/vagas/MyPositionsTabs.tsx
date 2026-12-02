@@ -29,10 +29,10 @@ export const MyPositionsTabs = () => {
             {/* numa tela estreita as abas rolam na horizontal em vez de quebrar o nome em duas linhas */}
             <Tabs.List className="mb-5 flex-nowrap overflow-x-auto">
                 <Tabs.Tab value="positions" className="whitespace-nowrap font-semibold">
-                    Vagas compatíveis
+                    Vagas aderentes
                 </Tabs.Tab>
                 <Tabs.Tab value="posts" className="whitespace-nowrap font-semibold">
-                    Posts do linkedin
+                    Vagas do linkedin
                 </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="positions">

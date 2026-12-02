@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Modal } from '@/presentation/components/source/Modal';
 
 /**
- * A faixa de "Vagas compatíveis" quando nenhuma vaga combina com o currículo (desde 2026-12-01), com o link "Porque?":
+ * A faixa de "Vagas aderentes" quando nenhuma vaga combina com o currículo (desde 2026-12-01), com o link "Porque?":
  * o modal explica por que há vagas no sistema que não aparecem ao candidato. As regras são as do backend
  * (VisBusinessPositionsOpenToTheResume, VisBusinessResumeMatchesTheFilters e VisResumeRecruiterRule): quem recebe os
  * currículos, validade, filtros da vaga e a compatibilidade entre recrutador e currículo.
@@ -75,7 +75,7 @@ export const NoPositionsMessage = () => {
                             </Link>
                             . Veja também a aba{' '}
                             <Link href="/meus-dados/vagas?tab=posts" className="text-primary underline" onClick={() => setExplaining(false)}>
-                                Posts do linkedin
+                                Vagas do linkedin
                             </Link>
                             , com as vagas publicadas nesta semana que encontraram o seu currículo.
                         </p>
