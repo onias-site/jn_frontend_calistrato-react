@@ -70,6 +70,8 @@ import {
     simplifiedSkillGroupsFromText,
     simplifiedSortOf,
     today,
+    publishingHourOf,
+    publishingHourOptions,
 } from './positionsData';
 
 type PositionFormModalProps = {
@@ -639,6 +641,25 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
             </LabelComponent>
         </div>
     );
+    // a hora da divulgação nos grupos (desde 2026-12-02), só com a divulgação marcada
+    const publishingHourField = (
+        <LabelComponent
+            explanation="A hora do dia (horário de Brasília) em que esta vaga é divulgada nos grupos de vagas, todos os dias da validade dela. Se não escolher, ela é divulgada às 10:00."
+            labelValue="Horário da divulgação diária nos grupos de vagas"
+            property="publishingHour"
+            errors={{}}
+        >
+            <Select
+                id="publishingHour"
+                data={publishingHourOptions}
+                value={String(form.publishingHour)}
+                allowDeselect={false}
+                comboboxProps={inside}
+                onChange={(value) => set({ publishingHour: publishingHourOf(value) })}
+            />
+        </LabelComponent>
+    );
+
     const contactsFields = (
         <div>
             <LabelComponent
@@ -842,6 +863,7 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
                     )}
                 </div>
                 <PublishInGroupsCheckBox setValue={setMustSendInGroups} value={form.mustSendInGroups} resumeType={form.resumeType} seniority={form.seniority} ddd={form.ddd} />
+                {form.mustSendInGroups && publishingHourField}
                 {form.mustSendInGroups && contactsFields}
             </div>
             <LabelComponent
@@ -982,6 +1004,7 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
                 <div>
                     {salaryTab}
                     {titleField}
+                    {form.mustSendInGroups && publishingHourField}
                     {form.mustSendInGroups && contactsFields}
                     {periodField}
                 </div>

@@ -37,6 +37,8 @@ export type Position = {
     sort: SortRule[];
     contact: Contact[];
     mustSendInGroups: boolean;
+    // a hora do dia (0 a 23, de Brasília) da divulgação nos grupos; a vaga gravada antes de 2026-12-02 é divulgada às 10
+    publishingHour?: number;
     frequencyType: string;
     resumesEmail?: string;
 };
@@ -69,6 +71,8 @@ export type PositionForm = {
     sortEdited: boolean;
     contact: Contact[];
     mustSendInGroups: boolean;
+    // a hora do dia (0 a 23) em que a vaga é divulgada nos grupos, com a divulgação marcada (desde 2026-12-02)
+    publishingHour: number;
     frequencyType: string;
     // o e-mail que recebe os currículos encontrados (o do recrutador logado, por padrão); sem uso na frequência 'none'
     resumesEmail: string;
@@ -333,6 +337,7 @@ export const emptyForm = (now: Date = new Date()): PositionForm => {
         sortEdited: false,
         contact: [{ type: 'email', value: '' }],
         mustSendInGroups: true,
+        publishingHour: DEFAULT_PUBLISHING_HOUR,
         frequencyType: 'daily',
         resumesEmail: '',
     };
@@ -375,6 +380,19 @@ export const copyFormOf = (position: Position, now: Date = new Date()): Position
     return { ...formOf(position), title: `${position.title} 2`, expirationMin: newPeriod.expirationMin, expirationMax: newPeriod.expirationMax };
 };
 
+/** A hora padrão da divulgação nos grupos: a de sempre, e a das vagas gravadas antes de o campo existir (2026-12-02). */
+export const DEFAULT_PUBLISHING_HOUR = 10;
+
+/** As horas do dia que a vaga pode escolher para a divulgação nos grupos, de 00:00 a 23:00. */
+export const publishingHourOptions = Array.from({ length: 24 }, (_, hour) => ({ value: String(hour), label: `${String(hour).padStart(2, '0')}:00` }));
+
+/** A hora da vaga gravada: um inteiro de 0 a 23; ausente (vaga anterior ao campo) ou inválida, a padrão. */
+export const publishingHourOf = (publishingHour: unknown): number => {
+    const hour = Number(publishingHour);
+    const valid = publishingHour !== undefined && publishingHour !== null && publishingHour !== '' && Number.isInteger(hour) && hour >= 0 && hour <= 23;
+    return valid ? hour : DEFAULT_PUBLISHING_HOUR;
+};
+
 /** O formulário de "Editar", preenchido com a vaga. */
 export const formOf = (position: Position): PositionForm => ({
     title: position.title,
@@ -402,6 +420,7 @@ export const formOf = (position: Position): PositionForm => ({
     sortEdited: sortOfThePosition(position.sort).length > 0,
     contact: position.contact && position.contact.length ? position.contact : [{ type: 'email', value: '' }],
     mustSendInGroups: position.mustSendInGroups !== false,
+    publishingHour: publishingHourOf(position.publishingHour),
     frequencyType: position.frequencyType || 'daily',
     resumesEmail: position.resumesEmail || '',
 });
@@ -432,6 +451,8 @@ export const requestBodyOf = (form: PositionForm, skills: any[] = []) => {
     if (sendsTheResumes(form)) body.resumesEmail = form.resumesEmail.trim();
     // os contatos só aparecem na divulgação nos grupos (desde 2026-11-25): fora dela não são pedidos nem enviados
     if (form.mustSendInGroups) body.contact = form.contact.map((contact) => ({ type: contact.type, value: contact.value.trim() }));
+    // a hora só vale com a divulgação nos grupos; sem ela, o backend guarda a padrão (10)
+    if (form.mustSendInGroups) body.publishingHour = Number(form.publishingHour);
     if (form.hasClt) body.clt = { min: Number(form.cltMin), max: Number(form.cltMax) };
     if (form.hasPj) body.pj = { min: Number(form.pjMin), max: Number(form.pjMax) };
     return body;

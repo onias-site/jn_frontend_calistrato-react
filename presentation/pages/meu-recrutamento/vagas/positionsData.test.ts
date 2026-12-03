@@ -6,6 +6,8 @@ import {
     positionKey,
     copyFormOf,
     emptyForm,
+    publishingHourOf,
+    publishingHourOptions,
     filtersTabErrors,
     formOf,
     foundResumesLabel,
@@ -267,5 +269,28 @@ describe('positionsData', () => {
     it('o botão dos currículos encontrados ainda vem sem a contagem', () => {
         expect(foundResumesLabel()).toBe('Ver os currículos encontrados');
         expect(foundResumesLabel(12)).toBe('Ver os 12 currículos encontrados');
+    });
+});
+
+describe('hora da divulgação nos grupos (desde 2026-12-02)', () => {
+    it('vem com 10 numa vaga nova e vai no corpo só com a divulgação marcada', () => {
+        expect(validForm().publishingHour).toBe(10);
+        expect(requestBodyOf({ ...validForm(), publishingHour: 15 }).publishingHour).toBe(15);
+        expect(requestBodyOf({ ...validForm(), mustSendInGroups: false, publishingHour: 15 }).publishingHour).toBeUndefined();
+    });
+
+    it('a vaga gravada sem a hora fica com 10; com a hora, a dela', () => {
+        expect(publishingHourOf(undefined)).toBe(10);
+        expect(publishingHourOf(0)).toBe(0);
+        expect(publishingHourOf(23)).toBe(23);
+        expect(publishingHourOf('7')).toBe(7);
+        expect(publishingHourOf(24)).toBe(10);
+        expect(publishingHourOf(-1)).toBe(10);
+    });
+
+    it('oferece as 24 horas, de 00:00 a 23:00', () => {
+        expect(publishingHourOptions).toHaveLength(24);
+        expect(publishingHourOptions[0]).toEqual({ value: '0', label: '00:00' });
+        expect(publishingHourOptions[23]).toEqual({ value: '23', label: '23:00' });
     });
 });
