@@ -15,6 +15,8 @@ export interface IntegerFieldProps {
     maxValue: number;
     value: any;
     explanation: string;
+    // o que fica ao lado do campo numérico, quando ele aparece (ex.: o link que sugere o valor)
+    besideTheField?: React.ReactNode;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface IntegerFieldProps {
  * '0', e os dois mantêm o campo na tela com o erro (até 2026-11-11 apagar o campo ou digitar 0 marcava o checkbox e o
  * campo sumia).
  */
-export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ explanation, setValue, defaultValue, minValue, textFieldLabel, checkBoxLabel, value, maxValue }) => {
+export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ besideTheField, explanation, setValue, defaultValue, minValue, textFieldLabel, checkBoxLabel, value, maxValue }) => {
     const min = minValue ?? defaultValue ?? 1;
     const number = Number(value);
     const isInvalid = () => value === '' || number < min || number > maxValue;
@@ -44,7 +46,7 @@ export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ explanation
 
             {!checked && (
                 // o recuo alinha o campo com o texto do checkbox (botão de ajuda + caixa + espaços)
-                <div className="mt-2 pl-[3.75rem]">
+                <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-1 pl-[3.75rem]">
                     <NumberInput
                         id={textFieldLabel}
                         label={textFieldLabel}
@@ -57,6 +59,7 @@ export const IntegerFieldComponent: React.FC<IntegerFieldProps> = ({ explanation
                         onChange={(newValue) => setValue(typedValue(newValue))}
                         classNames={{ root: 'max-w-xs', label: 'font-semibold text-dark dark:text-white-light' }}
                     />
+                    {besideTheField}
                 </div>
             )}
         </div>
