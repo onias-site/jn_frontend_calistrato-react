@@ -444,19 +444,21 @@ const SkillsEvolution = () => {
             {topSituation == 'error' && chosen.length == 0 && <div className="mb-3">Não foi possível carregar as habilidades mais pedidas agora. Escolha uma ou mais no campo acima.</div>}
             {chosen.length > 0 && (
                 <>
+                    {/* o período é um combo (até 2026-12-04 eram 12 botões), de 6 meses a "Tudo" */}
                     <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-semibold">Período:</span>
-                        {evolutionRanges.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                className={`btn btn-sm ${range == item.id ? 'btn-primary' : 'btn-outline-primary'}`}
-                                aria-pressed={range == item.id}
-                                onClick={() => setRange(item.id)}
-                            >
-                                {item.label}
-                            </button>
-                        ))}
+                        <label htmlFor="skillsEvolutionRange" className="mb-0 font-semibold">
+                            Período:
+                        </label>
+                        <Select
+                            id="skillsEvolutionRange"
+                            className="w-36"
+                            value={range}
+                            onChange={(value) => value && setRange(value)}
+                            data={evolutionRanges.map((item) => ({ value: item.id, label: item.label }))}
+                            allowDeselect={false}
+                            maxDropdownHeight={320}
+                            comboboxProps={{ withinPortal: false }}
+                        />
                     </div>
                     {categories.length > 0 && <ReactApexChart type="line" height={320} options={chartOptions} series={series} />}
                     {loadedSkills.length > 0 && categories.length == 0 && <div className="mb-3">Nenhuma vaga para estas habilidades neste período.</div>}
