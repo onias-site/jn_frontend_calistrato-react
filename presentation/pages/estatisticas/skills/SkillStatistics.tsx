@@ -36,13 +36,11 @@ import {
     parseMonths,
     parseSkills,
     parseYearMonths,
-    peakMonth,
     percentLabel,
     pieSlices,
     pieTotal,
     requirementsLabel,
     skillLabel,
-    totalOfTheMonths,
 } from './skillStatisticsData';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -289,6 +287,9 @@ const SkillsPie = ({ skills, vacancies }: { skills: SkillTotal[]; vacancies: num
 /** Quantas habilidades o painel da evolução compara de uma vez: o top 10 com que ele abre; mais linhas que isso não se distinguem no gráfico. */
 const EVOLUTION_MAX_SKILLS = 10;
 
+/** A partir de quantas letras digitadas o campo das habilidades sugere nomes. */
+const SKILL_SEARCH_MIN_LENGTH = 3;
+
 /** As cores das linhas da evolução, uma por habilidade escolhida, na ordem em que entraram. */
 const evolutionColors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#00a3c4', '#b5462f', '#7a7a2a'];
 
@@ -296,9 +297,10 @@ const evolutionColors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', 
  * A evolução das habilidades (desde 2026-12-02; desde 2026-12-04 é o primeiro painel da tela, sempre aberto, e não mais um
  * accordion), independente dos filtros. Abre com as 10 habilidades mais pedidas na história das vagas
  * (statistics/skills/top) já escolhidas. As habilidades ficam num campo de etiquetas, como o das empresas que não podem
- * receber o linkedin em "Sobre mim": ao digitar, as sugestões vêm do dicionário (statistics/skills/names), e Enter
+ * receber o linkedin em "Sobre mim": a partir de 3 letras digitadas, as sugestões vêm do dicionário (statistics/skills/names), e Enter
  * adiciona a habilidade digitada se ela existir. Cada habilidade escolhida busca, por id, os seus meses em todas as
- * regiões e senioridades (statistics/skills/months) e ganha uma linha no gráfico e uma linha na tabela.
+ * regiões e senioridades (statistics/skills/months) e ganha uma linha no gráfico (desde 2026-12-04 sem a tabela embaixo,
+ * e o período começa em 6 meses).
  */
 const SkillsEvolution = () => {
     const [optionsSituation, setOptionsSituation] = useState<Situation>('idle');
@@ -307,7 +309,10 @@ const SkillsEvolution = () => {
     const [chosen, setChosen] = useState<string[]>([]);
     const [monthsBySkill, setMonthsBySkill] = useState<{ [skill: string]: MonthTotal[] }>({});
     const [failedSkills, setFailedSkills] = useState<string[]>([]);
-    const [range, setRange] = useState('all');
+    // o gráfico abre nos últimos 6 meses
+    const [range, setRange] = useState('6');
+    // o texto digitado no campo: as sugestões só aparecem a partir de 3 letras, como no campo das empresas de "Sobre mim"
+    const [search, setSearch] = useState('');
     // o texto digitado que não é uma habilidade do dicionário: o campo o recusa e diz por quê
     const [unknownSkill, setUnknownSkill] = useState('');
 
@@ -352,7 +357,10 @@ const SkillsEvolution = () => {
         const alreadyExact = skillByLabel[label] && skillByLabel[label].toUpperCase() == label;
         !alreadyExact && (skillByLabel[label] = skill);
     });
-    const suggestions = Array.from(new Set(options.map(skillLabel)));
+    const typed = search.trim().toUpperCase();
+    const suggestions = typed.length < SKILL_SEARCH_MIN_LENGTH ? [] : Array.from(new Set(options.map(skillLabel))).filter((label) => label.toUpperCase().includes(typed))
+                  // as que começam pelo texto digitado vêm antes das que só o contêm (PYTHON antes de CMSPYTHON)
+                  .sort((a, b) => Number(!a.toUpperCase().startsWith(typed)) - Number(!b.toUpperCase().startsWith(typed)) || a.localeCompare(b));
 
     // só a habilidade que acabou de entrar vai ao backend: as que já estavam no gráfico continuam como estão; o que não é
     // habilidade do dicionário, ou repete uma escolhida, não entra
@@ -412,7 +420,9 @@ const SkillsEvolution = () => {
                     value={chosen.map(skillLabel)}
                     onChange={choose}
                     data={suggestions}
-                    placeholder={loading ? 'Carregando as habilidades...' : chosen.length ? '' : 'Digite o nome de uma habilidade e tecle Enter'}
+                    searchValue={search}
+                    onSearchChange={setSearch}
+                    placeholder={loading ? 'Carregando as habilidades...' : chosen.length ? '' : 'Digite o nome de uma habilidade (ex.: java) e tecle Enter'}
                     maxTags={EVOLUTION_MAX_SKILLS}
                     limit={30}
                     error={fieldError}
@@ -443,51 +453,14 @@ const SkillsEvolution = () => {
                     </div>
                     {categories.length > 0 && <ReactApexChart type="line" height={320} options={chartOptions} series={series} />}
                     {loadedSkills.length > 0 && categories.length == 0 && <div className="mb-3">Nenhuma vaga para estas habilidades neste período.</div>}
-                    <Table.ScrollContainer minWidth={520}>
-                        <Table striped withRowBorders={false} verticalSpacing="xs">
-                            <Table.Thead>
-                                <Table.Tr>
-                                    <Table.Th>Habilidade</Table.Th>
-                                    <Table.Th>Vagas</Table.Th>
-                                    <Table.Th>Meses com vagas</Table.Th>
-                                    <Table.Th>Mês com mais vagas</Table.Th>
-                                </Table.Tr>
-                            </Table.Thead>
-                            <Table.Tbody>
-                                {chosen.map((skill) => {
-                                    const months = monthsBySkill[skill];
-                                    const peak = months && peakMonth(months);
-                                    return (
-                                        <Table.Tr key={skill}>
-                                            <Table.Td>
-                                                <span className="inline-flex items-center gap-2 font-semibold">
-                                                    <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: lineColors[chosen.indexOf(skill)] }} />
-                                                    {skillLabel(skill)}
-                                                </span>
-                                            </Table.Td>
-                                            {failedSkills.includes(skill) && (
-                                                <Table.Td colSpan={3}>
-                                                    Não foi possível carregar os meses agora.{' '}
-                                                    <button type="button" className="text-primary hover:underline" onClick={() => loadMonths(skill)}>
-                                                        Tentar de novo
-                                                    </button>
-                                                </Table.Td>
-                                            )}
-                                            {!failedSkills.includes(skill) && !months && <Table.Td colSpan={3}>Carregando os meses...</Table.Td>}
-                                            {months && months.length == 0 && <Table.Td colSpan={3}>Nenhuma vaga com esta habilidade.</Table.Td>}
-                                            {months && months.length > 0 && (
-                                                <>
-                                                    <Table.Td>{totalOfTheMonths(months)}</Table.Td>
-                                                    <Table.Td>{months.length}</Table.Td>
-                                                    <Table.Td>{peak ? `${monthLabel(peak.yearMonth)} (${peak.total})` : ''}</Table.Td>
-                                                </>
-                                            )}
-                                        </Table.Tr>
-                                    );
-                                })}
-                            </Table.Tbody>
-                        </Table>
-                    </Table.ScrollContainer>
+                    {failedSkills.length > 0 && (
+                        <div className="mt-2 text-sm">
+                            Não foi possível carregar os meses de {failedSkills.map(skillLabel).join(', ')} agora.{' '}
+                            <button type="button" className="text-primary hover:underline" onClick={() => failedSkills.forEach(loadMonths)}>
+                                Tentar de novo
+                            </button>
+                        </div>
+                    )}
                 </>
             )}
         </div>
