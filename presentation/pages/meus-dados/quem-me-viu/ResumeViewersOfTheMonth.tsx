@@ -7,7 +7,8 @@ import { Modal } from '@/presentation/components/source/Modal';
 import { notify } from '@/presentation/components/source/notify';
 import IconCopy from '@/presentation/icons/icon-copy';
 
-// o bot dos usuários de produção: o comando /receberMensagens liga o chat ao e-mail e passa a receber cada visualização nova
+// o bot dos usuários de produção: o comando /receberVagasAderentesAoMeuPerfil (até 2026-12-03, /receberMensagens) liga o chat ao e-mail e passa
+// a receber as vagas compatíveis com o currículo e cada visualização nova
 const USER_BOT_NAME = 'onias_site_user_prd_bot';
 const USER_BOT_LINK = `https://t.me/${USER_BOT_NAME}`;
 
@@ -34,7 +35,8 @@ export const ResumeViewersOfTheMonth = () => {
     const [howToVisible, setHowToVisible] = useState(false);
     // o e-mail é lido ao abrir o modal: quem entra pelo modal de login já aparece com o e-mail certo
     const loggedEmail: string = howToVisible ? (JnAjax.getLogin() as any).email || '' : '';
-    const botCommand = `/receberMensagens ${loggedEmail}`;
+    // desde 2026-12-03 o comando não leva o e-mail: o bot o pede em seguida, e depois o token de login
+    const botCommand = '/receberVagasAderentesAoMeuPerfil';
     const copy = (text: string, summary: string, detail: string) => () => {
         const copied = () => notify({ summary, detail, life: 4000 });
         const failed = () => notify({ summary: 'Não foi possível copiar', detail: 'Selecione o texto e copie-o manualmente.', severity: 'warn' });
@@ -88,7 +90,8 @@ export const ResumeViewersOfTheMonth = () => {
                     </li>
                     <li>
                         <span>
-                            2) Execute o comando <code className="break-all">{botCommand}</code>
+                            2) Execute o comando <code className="break-all">{botCommand}</code>; quando o bot pedir, digite o seu e-mail{' '}
+                            <code className="break-all">{loggedEmail}</code> e depois o token de login que enviamos a ele
                         </span>
                         <button type="button" className="btn btn-outline-dark btn-sm ml-2 inline-flex gap-2 align-middle" onClick={copyBotCommand}>
                             <IconCopy className="h-4 w-4" />
