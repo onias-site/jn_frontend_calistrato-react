@@ -14,6 +14,7 @@ import PubSub from 'pubsub-js';
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 import { notify } from '@/presentation/components/source/notify';
 import { ModalLogin, ModalLoginStore, IModalLoginStore } from '@/presentation/auth/ModalLogin';
+import { ModalFromUrlParameter } from '@/presentation/components/source/ModalFromUrlParameter';
 
 const nunito = Nunito({
     weight: ['400', '500', '600', '700', '800'],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <ProviderComponent>
                         {children}
                         <ModalLogin />
+                        <ModalFromUrlParameter />
                     </ProviderComponent>
                 </body>
             </html>
