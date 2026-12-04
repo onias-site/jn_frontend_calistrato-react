@@ -107,6 +107,13 @@ const monthRanges = [
     { id: 'all', label: 'Tudo', count: 0 },
 ];
 
+/** Os atalhos de período da evolução das habilidades: os do gráfico de linhas mais de 3 a 10 anos (desde 2026-12-04), antes de "Tudo". */
+const evolutionRanges = [
+    ...monthRanges.filter((item) => item.count),
+    ...[3, 4, 5, 6, 7, 8, 9, 10].map((years) => ({ id: String(years * 12), label: `${years} anos`, count: years * 12 })),
+    ...monthRanges.filter((item) => !item.count),
+];
+
 /** O gráfico de linhas com o período escolhido: um atalho ou o intervalo "De ... até ..." entre os meses da skill. */
 const SkillMonthsChart = ({ months, skill, seniority, ddd }: { months: MonthTotal[]; skill: string; seniority: string; ddd: string }) => {
     const firstMonth = months[0].yearMonth;
@@ -383,7 +390,7 @@ const SkillsEvolution = () => {
     };
 
     const loadedSkills: SkillWithMonths[] = chosen.filter((skill) => monthsBySkill[skill]).map((skill) => ({ skill, months: monthsBySkill[skill] }));
-    const chosenRange = monthRanges.find((item) => item.id == range);
+    const chosenRange = evolutionRanges.find((item) => item.id == range);
     const from = chosenRange && chosenRange.count ? firstOfLastMonths(chosenRange.count) : '';
     const { categories, series } = evolutionSeries(loadedSkills, from);
     const lineColors = chosen.map((skill, index) => evolutionColors[index % evolutionColors.length]);
@@ -439,7 +446,7 @@ const SkillsEvolution = () => {
                 <>
                     <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                         <span className="font-semibold">Período:</span>
-                        {monthRanges.map((item) => (
+                        {evolutionRanges.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
