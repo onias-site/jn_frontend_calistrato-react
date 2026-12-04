@@ -51,7 +51,7 @@ describe('curiositiesData', () => {
         expect(pies.find((pie) => pie.id == 'resumeSituation')?.title).toBe('Situação do Currículo');
     });
 
-    it('mostra os gráficos na ordem pedida em 2026-11-20', () => {
+    it('mostra os gráficos na ordem pedida em 2026-12-04', () => {
         expect(pies.map((pie) => pie.title)).toEqual([
             'Quem recebe os nossos currículos',
             'Empresas que mais veem currículos',
@@ -62,8 +62,9 @@ describe('curiositiesData', () => {
             'Origem x objetivo do usuário',
             'Áreas dos currículos',
             'Situação do Currículo',
-            'Skills Evitadas',
             'Regiões metropolitanas dos CVs',
+            'Skills indesejadas pelos candidatos',
+            'Skills mais pedidas nas vagas',
             'Chamados abertos por tipo',
             'Sugestões de associação de hierarquia de habilidades',
             'Sugestões de desassociação de hierarquia de habilidades',

@@ -50,12 +50,12 @@ const regionScopes: Record<string, string> = {
 // sugestões de associação / desassociação da hierarquia de habilidades, desde 2026-11-20
 const suggestionStatuses: Record<string, string> = { approved: 'Aprovado', pending: 'Pendente', rejected: 'Rejeitado' };
 
-/** Como cada gráfico aparece: pizza (o padrão), ranking em barras (Skills Evitadas) ou origem x objetivo (barras empilhadas). */
+/** Como cada gráfico aparece: pizza (o padrão), ranking em barras (as skills indesejadas e as mais pedidas) ou origem x objetivo (barras empilhadas). */
 export type PieKind = 'pie' | 'ranking' | 'channelGoal';
 
 type Pie = { id: string; title: string; labels?: Record<string, string>; help?: string; excluded?: string[]; kind?: PieKind; maxSlices?: number };
 
-/** Os 15 gráficos da tela (desde 2026-12-04 o primeiro é o dos recrutadores por domínio, "Quem recebe os nossos currículos", logo abaixo dos novos usuários), na ordem pedida em 2026-11-20 (os chamados depois das regiões e, no fim, as 3 pizzas das sugestões por situação, com o "?"); os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
+/** Os 16 gráficos da tela, logo abaixo dos novos usuários, na ordem pedida em 2026-12-04: os recrutadores por domínio ("Quem recebe os nossos currículos") primeiro, as skills indesejadas e as mais pedidas depois das regiões, e então os chamados e as 3 pizzas das sugestões por situação, com o "?"; os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
 export const pies: Pie[] = [
     { id: 'recruiterDomains', title: 'Quem recebe os nossos currículos', labels: recruiterDomains, help: 'Atenção: esse gráfico muda de hora em hora' },
     { id: 'viewerDomains', title: 'Empresas que mais veem currículos', labels: viewerDomains },
@@ -70,13 +70,20 @@ export const pies: Pie[] = [
     { id: 'channelGoals', title: 'Origem x objetivo do usuário', kind: 'channelGoal' },
     { id: 'resumeTypes', title: 'Áreas dos currículos', labels: resumeTypes },
     { id: 'resumeSituation', title: 'Situação do Currículo', labels: situations },
+    { id: 'resumeRegionScopes', title: 'Regiões metropolitanas dos CVs', labels: regionScopes },
     {
         id: 'avoidedSkills',
-        title: 'Skills Evitadas',
+        title: 'Skills indesejadas pelos candidatos',
         help: 'Habilidades / Conceitos / Ferramentas que os donos dos currículos mais cadastram para não trabalharem com elas.',
         kind: 'ranking',
     },
-    { id: 'resumeRegionScopes', title: 'Regiões metropolitanas dos CVs', labels: regionScopes },
+    // desde 2026-12-04: o contraponto das indesejadas, lido do histórico das habilidades das vagas do Telegram
+    {
+        id: 'requestedSkills',
+        title: 'Skills mais pedidas nas vagas',
+        help: 'Habilidades / Conceitos / Ferramentas mais citadas nas vagas publicadas nos grupos do Telegram, desde o início. Muda a cada nova carga das vagas.',
+        kind: 'ranking',
+    },
     // uma fatia por opção do combo dos chamados, sem "Outras"
     { id: 'contactUsTypes', title: 'Chamados abertos por tipo', labels: contactUsTypes, maxSlices: TICKET_KINDS.length },
     {

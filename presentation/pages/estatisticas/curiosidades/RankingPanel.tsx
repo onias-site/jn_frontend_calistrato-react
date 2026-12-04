@@ -17,7 +17,8 @@ export const RankingPanel = ({ title, help, counts, labels, excluded }: { title:
         // cada barra mostra o seu número: o eixo, com valores pequenos, repetiria rótulos arredondados ("0 0 1 1")
         xaxis: { categories: items.map((item) => item.label), max: Math.max(...values, 1) * 1.25, labels: { show: false }, axisTicks: { show: false } },
         yaxis: { labels: { style: { fontSize: '12px', fontWeight: 600, colors: '#0e1726' }, maxWidth: 220 } },
-        dataLabels: { enabled: true, offsetX: 24, style: { fontSize: '11px', colors: ['#3b3f5c'] }, dropShadow: { enabled: false } },
+        // o número começa logo depois da barra, de qualquer tamanho (centrado, os de 5 dígitos das skills mais pedidas cobriam a ponta da barra)
+        dataLabels: { enabled: true, textAnchor: 'start', offsetX: 16, formatter: (value: number) => value.toLocaleString('pt-BR'), style: { fontSize: '11px', colors: ['#3b3f5c'] }, dropShadow: { enabled: false } },
         legend: { show: false },
         tooltip: { y: { title: { formatter: () => '' } } },
         grid: { borderColor: '#e0e6ed' },
