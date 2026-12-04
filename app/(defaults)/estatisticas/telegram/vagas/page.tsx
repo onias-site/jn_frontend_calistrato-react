@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import React from 'react';
 
 export const metadata: Metadata = {
-    title: 'Vagas no Telegram',
+    title: 'Vagas publicadas no Telegram',
 };
 
 const EstatisticasSkills = () => {
