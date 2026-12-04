@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { create } from 'zustand';
 import { IntegerFieldComponent } from '@/presentation/components/source/IntegerFieldComponent';
 import { CheckBoxComponent } from '@/presentation/components/source/CheckBoxComponent';
-import { ClaimSuggestion } from '@/presentation/menus/areaLeft/MenuLeftMyData/SubMenuMyResume/tabs/TabSalary/ClaimSuggestion';
+// import { ClaimSuggestion } from '@/presentation/menus/areaLeft/MenuLeftMyData/SubMenuMyResume/tabs/TabSalary/ClaimSuggestion';
 
 export interface TabSalaryProps {}
 
@@ -73,7 +73,7 @@ export const TabSalary: React.FC<TabSalaryProps> = ({}) => {
                 maxValue={maxSalary}
                 setValue={setClt}
                 value={clt}
-                besideTheField={<ClaimSuggestion claimType="clt" setValue={setClt} minValue={minSalary} maxValue={maxSalary} />}
+                // invisivel desde 2026-12-04, a pedido do usuario: besideTheField={<ClaimSuggestion claimType="clt" setValue={setClt} minValue={minSalary} maxValue={maxSalary} />}
             />
             <IntegerFieldComponent
                 explanation="Caso esta opção estiver marcada, seu perfil não será selecionado para vagas de contrato PJ. Caso esta opção não estiver marcada, você deverá informar no campo de texto que será mostrado, o total em reais que te é interessante receber mensalmente."
@@ -84,7 +84,7 @@ export const TabSalary: React.FC<TabSalaryProps> = ({}) => {
                 maxValue={maxSalary}
                 setValue={setPj}
                 value={pj}
-                besideTheField={<ClaimSuggestion claimType="pj" setValue={setPj} minValue={minSalary} maxValue={maxSalary} />}
+                // invisivel desde 2026-12-04, a pedido do usuario: besideTheField={<ClaimSuggestion claimType="pj" setValue={setPj} minValue={minSalary} maxValue={maxSalary} />}
             />
             <IntegerFieldComponent
                 explanation="Caso esta opção estiver marcada, seu perfil não será selecionado para vagas que paguem em bitcoin. Caso esta opção não estiver marcada, você deverá informar no campo de texto que será mostrado, o total em reais que te é interessante receber mensalmente."
