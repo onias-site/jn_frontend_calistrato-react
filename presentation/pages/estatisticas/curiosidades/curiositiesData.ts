@@ -55,9 +55,9 @@ export type PieKind = 'pie' | 'ranking' | 'channelGoal';
 
 type Pie = { id: string; title: string; labels?: Record<string, string>; help?: string; excluded?: string[]; kind?: PieKind; maxSlices?: number };
 
-/** Os 15 gráficos da tela (desde 2026-12-04 o primeiro é o dos recrutadores por domínio, acima dos novos usuários), na ordem pedida em 2026-11-20 (os chamados depois das regiões e, no fim, as 3 pizzas das sugestões por situação, com o "?"); os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
+/** Os 15 gráficos da tela (desde 2026-12-04 o primeiro é o dos recrutadores por domínio, "Quem recebe os nossos currículos", logo abaixo dos novos usuários), na ordem pedida em 2026-11-20 (os chamados depois das regiões e, no fim, as 3 pizzas das sugestões por situação, com o "?"); os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
 export const pies: Pie[] = [
-    { id: 'recruiterDomains', title: 'Empresas com mais recrutadores', labels: recruiterDomains, help: 'Atenção: esse gráfico muda de hora em hora' },
+    { id: 'recruiterDomains', title: 'Quem recebe os nossos currículos', labels: recruiterDomains, help: 'Atenção: esse gráfico muda de hora em hora' },
     { id: 'viewerDomains', title: 'Empresas que mais veem currículos', labels: viewerDomains },
     {
         id: 'notAllowedCompanies',

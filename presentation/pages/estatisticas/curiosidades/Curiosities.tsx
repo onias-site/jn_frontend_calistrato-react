@@ -102,7 +102,8 @@ const panelsByKind: Record<PieKind, (props: ChartProps) => React.ReactElement> =
 };
 
 /**
- * A tela Curiosidades: a pizza dos recrutadores por domínio (a primeira, desde 2026-12-04), os novos usuários no tempo e as demais pizzas, todos de uma só leitura (GET statistics/curiosities, que
+ * A tela Curiosidades: os novos usuários no tempo e as pizzas, a primeira delas a dos recrutadores por domínio ("Quem recebe os
+ * nossos currículos", o segundo gráfico da tela desde 2026-12-04), todos de uma só leitura (GET statistics/curiosities, que
  * busca os grupos do jn_grouper por id), guardada no localStorage por 1 hora (JnAjax.doAPersistedRequest).
  */
 export const Curiosities = () => {
@@ -123,14 +124,9 @@ export const Curiosities = () => {
     if (situation == 'error') return <div className="panel mt-6 text-danger">Não foi possível carregar as curiosidades.</div>;
     return (
         <div className="panel mt-6">
-            <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {pies.slice(0, 1).map((pie) => (
-                    <PiePanel key={pie.id} title={pie.title} help={pie.help} counts={curiosities[pie.id]} labels={pie.labels} excluded={pie.excluded} maxSlices={pie.maxSlices} />
-                ))}
-            </div>
             <NewUsersPanel curiosities={curiosities} />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {pies.slice(1).map((pie) => {
+                {pies.map((pie) => {
                     const Panel = panelsByKind[pie.kind || 'pie'];
                     return <Panel key={pie.id} title={pie.title} help={pie.help} counts={curiosities[pie.id]} labels={pie.labels} excluded={pie.excluded} maxSlices={pie.maxSlices} />;
                 })}

@@ -53,7 +53,7 @@ describe('curiositiesData', () => {
 
     it('mostra os gráficos na ordem pedida em 2026-11-20', () => {
         expect(pies.map((pie) => pie.title)).toEqual([
-            'Empresas com mais recrutadores',
+            'Quem recebe os nossos currículos',
             'Empresas que mais veem currículos',
             'Consultorias / Empresas já contratantes',
             'Origem dos recrutadores',
