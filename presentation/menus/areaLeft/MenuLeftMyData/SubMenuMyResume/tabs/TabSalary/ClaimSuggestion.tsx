@@ -74,9 +74,12 @@ export const ClaimSuggestion: React.FC<ClaimSuggestionProps> = ({ claimType, set
             }
             const valueInTheRange = Math.min(maxValue, Math.max(minValue, suggestion));
             setValue(valueInTheRange);
+            // quantos currículos (o do próprio candidato fica de fora) informaram essa pretensão e entraram na média
+            const resumes = Number(response[`${claimType}Resumes`]) || 0;
+            const base = resumes == 1 ? '1 currículo semelhante ao seu' : `${resumes} currículos semelhantes ao seu`;
             PubSub.publish('showMessage', {
-                summary: `Pretensão ${claimType} sugerida`,
-                detail: `Preenchemos R$ ${valueInTheRange.toLocaleString('pt-BR')}, a média de perfis semelhantes ao seu. Ajuste se quiser.`,
+                summary: `Pretensão ${claimType} sugerida: R$ ${valueInTheRange.toLocaleString('pt-BR')}`,
+                detail: `Média da pretensão ${claimType} de ${base}. Ajuste se quiser.`,
             });
         };
         const body = getTheResumeBeingFilled();
