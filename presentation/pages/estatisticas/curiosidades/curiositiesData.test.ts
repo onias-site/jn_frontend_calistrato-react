@@ -64,7 +64,7 @@ describe('curiositiesData', () => {
             'Situação do Currículo',
             'Regiões metropolitanas dos CVs',
             'Skills indesejadas pelos candidatos',
-            'Skills mais pedidas nas vagas',
+            'Skills mais pedidas na história do telegram',
             'Chamados abertos por tipo',
             'Sugestões de associação de hierarquia de habilidades',
             'Sugestões de desassociação de hierarquia de habilidades',

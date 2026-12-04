@@ -80,7 +80,7 @@ export const pies: Pie[] = [
     // desde 2026-12-04: o contraponto das indesejadas, lido do histórico das habilidades das vagas do Telegram
     {
         id: 'requestedSkills',
-        title: 'Skills mais pedidas nas vagas',
+        title: 'Skills mais pedidas na história do telegram',
         help: 'Habilidades / Conceitos / Ferramentas mais citadas nas vagas publicadas nos grupos do Telegram, desde o início. Muda a cada nova carga das vagas.',
         kind: 'ranking',
     },
