@@ -24,6 +24,9 @@ const situations: Record<string, string> = { active: 'Ativo', inactive: 'Inativo
 
 const viewerDomains: Record<string, string> = { freelancer: 'Recrutadores com e-mail pessoal' };
 
+// os 7 domínios com mais recrutadores ativos e a soma dos demais (others), refeitos de hora em hora no backend desde 2026-12-04
+const recruiterDomains: Record<string, string> = { ...viewerDomains, others: OTHERS };
+
 // as opções do combo da tela de listagem dos chamados (Meus dados > Chamados): os tipos do fale conosco (js) e, desde
 // 2026-11-17, os chamados do vis (hierarquia, sugestão de habilidade e LinkedIn inválido), cada um com a sua chave no gráfico
 const contactUsTypes: Record<string, string> = Object.fromEntries(TICKET_KINDS.map((kind) => [kind.value, kind.label]));
@@ -52,8 +55,9 @@ export type PieKind = 'pie' | 'ranking' | 'channelGoal';
 
 type Pie = { id: string; title: string; labels?: Record<string, string>; help?: string; excluded?: string[]; kind?: PieKind; maxSlices?: number };
 
-/** Os 14 gráficos da tela, na ordem pedida em 2026-11-20 (os chamados depois das regiões e, no fim, as 3 pizzas das sugestões por situação, com o "?"); os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
+/** Os 15 gráficos da tela (desde 2026-12-04 o primeiro é o dos recrutadores por domínio, acima dos novos usuários), na ordem pedida em 2026-11-20 (os chamados depois das regiões e, no fim, as 3 pizzas das sugestões por situação, com o "?"); os rótulos dos combos de onde os valores vieram, o texto do "?" e as chaves que ficam fora. */
 export const pies: Pie[] = [
+    { id: 'recruiterDomains', title: 'Empresas com mais recrutadores', labels: recruiterDomains, help: 'Atenção: esse gráfico muda de hora em hora' },
     { id: 'viewerDomains', title: 'Empresas que mais veem currículos', labels: viewerDomains },
     {
         id: 'notAllowedCompanies',

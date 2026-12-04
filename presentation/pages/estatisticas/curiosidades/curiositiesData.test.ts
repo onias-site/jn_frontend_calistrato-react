@@ -32,6 +32,13 @@ describe('curiositiesData', () => {
         expect(slicesOf({ COBOL: 3, JAVA: 0 })).toEqual([{ key: 'COBOL', label: 'COBOL', total: 3 }]);
     });
 
+    it('o primeiro gráfico: recrutadores por domínio, com freelancer, Outras e o aviso de hora em hora (2026-12-04)', () => {
+        const domains = pies[0];
+        expect(domains.id).toBe('recruiterDomains');
+        expect(domains.help).toBe('Atenção: esse gráfico muda de hora em hora');
+        expect(slicesOf({ freelancer: 4616, others: 2000, 'stefanini.com': 19 }, domains.labels).map((slice) => slice.label)).toEqual(['Recrutadores com e-mail pessoal', 'Outras', 'stefanini.com']);
+    });
+
     it('mostra o total geral com separador de milhar', () => {
         expect(totalLabel(1234)).toBe('Total: 1.234');
     });
@@ -46,6 +53,7 @@ describe('curiositiesData', () => {
 
     it('mostra os gráficos na ordem pedida em 2026-11-20', () => {
         expect(pies.map((pie) => pie.title)).toEqual([
+            'Empresas com mais recrutadores',
             'Empresas que mais veem currículos',
             'Consultorias / Empresas já contratantes',
             'Origem dos recrutadores',
