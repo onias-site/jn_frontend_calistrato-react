@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Tabs } from '@mantine/core';
 import JnAjax from '@/app/JnAjax';
+import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
 import { GridPagination, paginate } from '@/presentation/components/source/GridPagination';
 
 const API = 'http://localhost:8081';
@@ -12,7 +13,7 @@ type RankingRow = { key: string; total: number; linkedin: boolean };
 /** A resposta de GET statistics/resumes/rankings: os dois rankings, do maior total para o menor. */
 type Rankings = { views: RankingRow[]; jobPostings: RankingRow[] };
 
-type Situation = 'loading' | 'loaded' | 'error';
+type Situation = 'loading' | 'loaded' | 'notLogged' | 'error';
 
 /** A chave de uma linha: o LinkedIn liberado vira link; o id do currículo não revela o dono, então aparece abreviado. */
 const KeyCell = ({ row }: { row: RankingRow }) => {
@@ -70,22 +71,39 @@ const RankingGrid = ({ rows, totalTitle, emptyMessage }: { rows: RankingRow[]; t
  * currículos no jn_grouper, do maior total para o menor. "Mais visualizados": quantos recrutadores viram cada currículo;
  * "Mais achados por vagas": quantas vagas do bot de suporte acharam cada currículo. Só os currículos ativos entram. O
  * currículo cujo LinkedIn tem a visualização liberada aparece pelo endereço; os demais, pelo id, que não revela o dono.
- * Uma leitura só (GET statistics/resumes/rankings, pública), guardada por uma hora.
+ * Uma leitura só (GET resume/{email}/rankings), que exige login: quem não está logado vê a faixa com o link que abre o
+ * modal de login, e a busca é repetida ao entrar.
  */
 export const ResumeRankings = () => {
     const [situation, setSituation] = useState<Situation>('loading');
     const [rankings, setRankings] = useState<Rankings>({ views: [], jobPostings: [] });
 
-    useEffect(() => {
-        const callbacks: any = { withoutSession: true };
+    const load = () => {
+        setSituation('loading');
+        const callbacks: any = {};
         callbacks[200] = (response: Rankings) => {
             setRankings({ views: response.views || [], jobPostings: response.jobPostings || [] });
             setSituation('loaded');
         };
+        callbacks[401] = () => {
+            // sem login o JnAjax chama o 401 antes de enviar, e não desliga o carregamento que já ligou
+            JnAjax.setNotLoading()();
+            setSituation('notLogged');
+        };
         callbacks['onUnexpectedHttpStatus'] = () => setSituation('error');
-        JnAjax.doAPersistedRequest('statistics/resumes/rankings', callbacks, API, JnAjax.PERSISTED_REQUEST_ONE_HOUR);
-    }, []);
+        // GET sem corpo: com {} o jQuery poria "?{}" na URL
+        JnAjax.doACachedRequest('resume/{email}/rankings', callbacks, 'GET', null as any, {}, API);
+    };
 
+    useEffect(load, []);
+
+    if (situation == 'notLogged') {
+        return (
+            <div className="panel mt-6">
+                <NotLoggedMessage before="Você não está logado!" after="para ver os rankings dos currículos." onLoggedIn={load} />
+            </div>
+        );
+    }
     if (situation == 'loading') return <div className="panel mt-6 text-white-dark">Carregando...</div>;
     if (situation == 'error') return <div className="panel mt-6 text-danger">Não foi possível carregar os rankings.</div>;
     return (
