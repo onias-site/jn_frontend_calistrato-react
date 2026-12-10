@@ -6,6 +6,7 @@ import PubSub from 'pubsub-js';
 import JnAjax from '@/app/JnAjax';
 import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
 import { GridPagination, paginate } from '@/presentation/components/source/GridPagination';
+import { SkillsDifferenceModal } from './SkillsDifferenceModal';
 
 const API = 'http://localhost:8081';
 
@@ -61,8 +62,24 @@ const MyPlace = ({ mine, place, totalName }: { mine?: Mine; place: Place; totalN
     );
 };
 
-/** O grid de um ranking, paginado, com a posição (#) a partir de 1; a linha do currículo do usuário fica destacada. */
-const RankingGrid = ({ rows, totalTitle, emptyMessage, myPosition }: { rows: RankingRow[]; totalTitle: string; emptyMessage: string; myPosition: number }) => {
+/**
+ * O grid de um ranking, paginado, com a posição (#) a partir de 1; a linha do currículo do usuário fica destacada. A
+ * terceira coluna (#) tem o link "Ver diferença para o meu cv", que abre o modal da comparação das habilidades (a linha
+ * do próprio usuário não o tem).
+ */
+const RankingGrid = ({
+    rows,
+    totalTitle,
+    emptyMessage,
+    myPosition,
+    onCompare,
+}: {
+    rows: RankingRow[];
+    totalTitle: string;
+    emptyMessage: string;
+    myPosition: number;
+    onCompare: (rankingKey: string) => void;
+}) => {
     const [page, setPage] = useState(1);
     const { first, pageRows } = paginate(rows, page);
 
@@ -75,6 +92,7 @@ const RankingGrid = ({ rows, totalTitle, emptyMessage, myPosition }: { rows: Ran
                         <tr>
                             <th>#</th>
                             <th>Currículo</th>
+                            <th>#</th>
                             <th className="text-right">{totalTitle}</th>
                         </tr>
                     </thead>
@@ -88,6 +106,13 @@ const RankingGrid = ({ rows, totalTitle, emptyMessage, myPosition }: { rows: Ran
                                     <td>
                                         <KeyCell row={row} />
                                         {isMine && <span className="text-primary ltr:ml-2 rtl:mr-2">(você)</span>}
+                                    </td>
+                                    <td>
+                                        {!isMine && (
+                                            <button type="button" className="text-primary hover:underline" onClick={() => onCompare(row.key)}>
+                                                Ver diferença para o meu cv
+                                            </button>
+                                        )}
                                     </td>
                                     <td className="text-right font-semibold">{row.total}</td>
                                 </tr>
@@ -116,6 +141,8 @@ export const ResumeRankings = () => {
     const [rankings, setRankings] = useState<Rankings>({ views: [], jobPostings: [] });
     const [linkedinShown, setLinkedinShown] = useState(false);
     const [saving, setSaving] = useState(false);
+    // a chave da linha cujo cv é comparado com o do usuário; vazia, o modal fica fechado
+    const [comparedKey, setComparedKey] = useState('');
 
     // keepTheCheckbox: depois de mudar o checkbox, a releitura pode chegar antes da gravação assíncrona, e não o desfaz
     const load = (keepTheCheckbox = false) => {
@@ -202,13 +229,14 @@ export const ResumeRankings = () => {
                 </Tabs.List>
                 <Tabs.Panel value="views">
                     <MyPlace mine={mine} place={placeIn('views')} totalName={placeIn('views').total == 1 ? 'visualização' : 'visualizações'} />
-                    <RankingGrid rows={rankings.views} totalTitle="Visualizações" emptyMessage="Nenhum currículo visualizado ainda." myPosition={placeIn('views').position} />
+                    <RankingGrid rows={rankings.views} totalTitle="Visualizações" emptyMessage="Nenhum currículo visualizado ainda." myPosition={placeIn('views').position} onCompare={setComparedKey} />
                 </Tabs.Panel>
                 <Tabs.Panel value="jobPostings">
                     <MyPlace mine={mine} place={placeIn('jobPostings')} totalName={placeIn('jobPostings').total == 1 ? 'vaga' : 'vagas'} />
-                    <RankingGrid rows={rankings.jobPostings} totalTitle="Vagas" emptyMessage="Nenhum currículo achado por vagas ainda." myPosition={placeIn('jobPostings').position} />
+                    <RankingGrid rows={rankings.jobPostings} totalTitle="Vagas" emptyMessage="Nenhum currículo achado por vagas ainda." myPosition={placeIn('jobPostings').position} onCompare={setComparedKey} />
                 </Tabs.Panel>
             </Tabs>
+            <SkillsDifferenceModal rankingKey={comparedKey} onClose={() => setComparedKey('')} />
         </div>
     );
 };
