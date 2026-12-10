@@ -64,7 +64,7 @@ const MyPlace = ({ mine, place, totalName }: { mine?: Mine; place: Place; totalN
 
 /**
  * O grid de um ranking, paginado, com a posição (#) a partir de 1; a linha do currículo do usuário fica destacada. A
- * terceira coluna (#) tem o link "Ver diferença para o meu cv", que abre o modal da comparação das habilidades (a linha
+ * coluna depois do total (#) tem o link "Ver diferença para o meu cv", que abre o modal da comparação das habilidades (a linha
  * do próprio usuário não o tem).
  */
 const RankingGrid = ({
@@ -92,8 +92,8 @@ const RankingGrid = ({
                         <tr>
                             <th>#</th>
                             <th>Currículo</th>
-                            <th>#</th>
                             <th className="text-right">{totalTitle}</th>
+                            <th>#</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -107,6 +107,7 @@ const RankingGrid = ({
                                         <KeyCell row={row} />
                                         {isMine && <span className="text-primary ltr:ml-2 rtl:mr-2">(você)</span>}
                                     </td>
+                                    <td className="text-right font-semibold">{row.total}</td>
                                     <td>
                                         {!isMine && (
                                             <button type="button" className="text-primary hover:underline" onClick={() => onCompare(row.key)}>
@@ -114,7 +115,6 @@ const RankingGrid = ({
                                             </button>
                                         )}
                                     </td>
-                                    <td className="text-right font-semibold">{row.total}</td>
                                 </tr>
                             );
                         })}
