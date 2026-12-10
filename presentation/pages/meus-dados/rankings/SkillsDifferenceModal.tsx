@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { Accordion } from '@mantine/core';
 import JnAjax from '@/app/JnAjax';
 import { Modal } from '@/presentation/components/source/Modal';
 
@@ -10,24 +11,28 @@ type SkillsDifference = { onlyInTheRankedResume: string[]; onlyInMyResume: strin
 
 type Situation = 'loading' | 'loaded' | 'inactive' | 'noResume' | 'error';
 
-/** Uma das três listas do modal: o título, quantas são e as habilidades em etiquetas. */
-const SkillList = ({ title, skills, emptyMessage }: { title: string; skills: string[]; emptyMessage: string }) => (
-    <div className="mb-5">
-        <h6 className="mb-2 font-semibold">
-            {title} ({skills.length})
-        </h6>
-        {skills.length == 0 ? (
-            <div className="text-white-dark">{emptyMessage}</div>
-        ) : (
-            <div className="flex flex-wrap gap-2">
-                {skills.map((skill) => (
-                    <span key={skill} className="rounded bg-white-light/60 px-2 py-1 text-sm dark:bg-dark">
-                        {skill}
-                    </span>
-                ))}
-            </div>
-        )}
-    </div>
+/** Uma das três listas do modal, num item de accordion: o título com quantas são e, aberto, as habilidades em etiquetas. */
+const SkillList = ({ value, title, skills, emptyMessage }: { value: string; title: string; skills: string[]; emptyMessage: string }) => (
+    <Accordion.Item value={value}>
+        <Accordion.Control>
+            <span className="font-semibold">
+                {title} ({skills.length})
+            </span>
+        </Accordion.Control>
+        <Accordion.Panel>
+            {skills.length == 0 ? (
+                <div className="text-white-dark">{emptyMessage}</div>
+            ) : (
+                <div className="flex flex-wrap gap-2">
+                    {skills.map((skill) => (
+                        <span key={skill} className="rounded bg-white-light/60 px-2 py-1 text-sm dark:bg-dark">
+                            {skill}
+                        </span>
+                    ))}
+                </div>
+            )}
+        </Accordion.Panel>
+    </Accordion.Item>
 );
 
 /**
@@ -66,11 +71,12 @@ export const SkillsDifferenceModal = ({ rankingKey, onClose }: { rankingKey: str
             {situation == 'noResume' && <div className="text-white-dark">Não foi possível comparar: cadastre seu currículo, ou este currículo não está mais disponível.</div>}
             {situation == 'error' && <div className="text-danger">Não foi possível carregar as habilidades.</div>}
             {situation == 'loaded' && (
-                <>
-                    <SkillList title="Existem neste cv e não existem no meu" skills={difference.onlyInTheRankedResume} emptyMessage="Nenhuma." />
-                    <SkillList title="Não existem neste cv e existem no meu" skills={difference.onlyInMyResume} emptyMessage="Nenhuma." />
-                    <SkillList title="Existem nos dois cvs" skills={difference.inBothResumes} emptyMessage="Nenhuma." />
-                </>
+                // os três começam fechados; mais de um pode ficar aberto ao mesmo tempo
+                <Accordion multiple defaultValue={[]} variant="separated">
+                    <SkillList value="onlyInTheRankedResume" title="Existem neste cv e não existem no meu" skills={difference.onlyInTheRankedResume} emptyMessage="Nenhuma." />
+                    <SkillList value="onlyInMyResume" title="Não existem neste cv e existem no meu" skills={difference.onlyInMyResume} emptyMessage="Nenhuma." />
+                    <SkillList value="inBothResumes" title="Existem nos dois cvs" skills={difference.inBothResumes} emptyMessage="Nenhuma." />
+                </Accordion>
             )}
         </Modal>
     );
