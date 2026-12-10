@@ -92,13 +92,13 @@ const Sidebar = () => {
                                             <Link href="/meus-dados/meu-curriculo">{t('my_resume')}</Link>
                                         </li>
                                         <li>
-                                            <Link href="/meus-dados/rankings">{t('rankings')}</Link>
-                                        </li>
-                                        <li>
                                             <Link href="/meus-dados/quem-me-viu">{t('Who viewed me')}</Link>
                                         </li>
                                         <li>
                                             <Link href="/meus-dados/vagas">{t('Minhas Vagas')}</Link>
+                                        </li>
+                                        <li>
+                                            <Link href="/meus-dados/rankings">{t('rankings')}</Link>
                                         </li>
                                         {/* <li>
                                             <Link href="/maintenence">{t('My Reputation')}</Link>
