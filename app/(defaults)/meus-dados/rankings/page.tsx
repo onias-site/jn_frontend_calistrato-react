@@ -4,13 +4,13 @@ import PageTitle from '@/presentation/layouts/page-title';
 import React from 'react';
 
 export const metadata: Metadata = {
-    title: 'Rankings',
+    title: 'Rankings deste mês',
 };
 
 const Rankings = () => {
     return (
         <div>
-            <PageTitle>Rankings</PageTitle>
+            <PageTitle>Rankings deste mês</PageTitle>
             <ResumeRankings />
         </div>
     );

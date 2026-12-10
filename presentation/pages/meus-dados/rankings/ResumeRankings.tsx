@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Checkbox, Tabs } from '@mantine/core';
 import PubSub from 'pubsub-js';
 import JnAjax from '@/app/JnAjax';
@@ -175,21 +176,28 @@ export const ResumeRankings = () => {
     const placeIn = (ranking: RankingName): Place => (mine && mine[ranking]) || noPlace;
     return (
         <div className="panel mt-6">
-            <Checkbox
-                className="mb-5"
-                label="exibir meu endereço linkedin para quem for ver estes rankings"
-                checked={linkedinShown}
-                disabled={saving || !mine?.active}
-                onChange={(event) => changeTheLinkedinViewing(event.currentTarget.checked)}
-            />
+            {mine?.active ? (
+                <Checkbox
+                    className="mb-5"
+                    label="exibir meu endereço linkedin para quem for ver estes rankings"
+                    checked={linkedinShown}
+                    disabled={saving}
+                    onChange={(event) => changeTheLinkedinViewing(event.currentTarget.checked)}
+                />
+            ) : (
+                // sem currículo ativo não há LinkedIn a exibir: o link leva ao formulário do currículo
+                <Link href="/meus-dados/meu-curriculo" className="mb-5 block font-semibold text-primary hover:underline">
+                    Para ver como você vai ficar nestes rankings, cadastre seu cv conosco
+                </Link>
+            )}
             <Tabs defaultValue="views">
                 {/* numa tela estreita as abas rolam na horizontal em vez de quebrar o nome em duas linhas */}
                 <Tabs.List className="mb-5 flex-nowrap overflow-x-auto">
                     <Tabs.Tab value="views" className="whitespace-nowrap font-semibold">
-                        Mais visualizados
+                        CVs mais visualizados
                     </Tabs.Tab>
                     <Tabs.Tab value="jobPostings" className="whitespace-nowrap font-semibold">
-                        Mais achados por vagas
+                        Cvs que mais recebem vagas
                     </Tabs.Tab>
                 </Tabs.List>
                 <Tabs.Panel value="views">
