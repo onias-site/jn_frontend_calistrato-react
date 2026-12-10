@@ -19,7 +19,7 @@ const Sidebar = () => {
     const { t } = getTranslation();
     const pathname = usePathname();
     // todos os grupos do menu começam abertos (desde 2026-11-25); cada um abre e fecha sozinho, sem fechar os outros
-    const [openMenus, setOpenMenus] = useState<string[]>(['users', 'page', 'auth', 'statistics']);
+    const [openMenus, setOpenMenus] = useState<string[]>(['users', 'resume', 'page', 'auth', 'statistics']);
     const isOpen = (value: string) => openMenus.includes(value);
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
     const semidark = useSelector((state: IRootState) => state.themeConfig.semidark);
@@ -103,6 +103,27 @@ const Sidebar = () => {
                                         <li>
                                             <Link href="/maintenence">{t('My Applications')}</Link>
                                         </li> */}
+                                    </ul>
+                                </AnimateHeight>
+                            </li>
+
+                            <li className="menu nav-item">
+                                <button type="button" className={`${isOpen('resume') ? 'active' : ''} nav-link group w-full`} onClick={() => toggleMenu('resume')}>
+                                    <div className="flex items-center">
+                                        <IconMenuCharts className="shrink-0 group-hover:!text-primary" />
+                                        <span className="text-black dark:text-[#506690] dark:group-hover:text-white-dark ltr:pl-3 rtl:pr-3">{t('my_resume')}</span>
+                                    </div>
+
+                                    <div className={!isOpen('resume') ? '-rotate-90 rtl:rotate-90' : ''}>
+                                        <IconCaretDown />
+                                    </div>
+                                </button>
+
+                                <AnimateHeight duration={300} height={isOpen('resume') ? 'auto' : 0}>
+                                    <ul className="sub-menu text-gray-500">
+                                        <li>
+                                            <Link href="/meu-curriculo/rankings">{t('rankings')}</Link>
+                                        </li>
                                     </ul>
                                 </AnimateHeight>
                             </li>
