@@ -383,7 +383,7 @@ const Header = () => {
                                         <Link href="/users/profile">{t('profile')}</Link>
                                     </li>
                                     <li>
-                                        <Link href="/meus-dados/sobre-mim">{t('about_me')}</Link>
+                                        <Link href="/meus-dados/meu-curriculo">{t('about_me')}</Link>
                                     </li>
                                 </ul>
                             </li>
