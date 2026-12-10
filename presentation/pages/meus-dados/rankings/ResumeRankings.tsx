@@ -66,7 +66,7 @@ const RankingGrid = ({ rows, totalTitle, emptyMessage }: { rows: RankingRow[]; t
 };
 
 /**
- * A tela "Meu currículo → Rankings" (desde 2026-12-10): duas abas, cada uma com o grid de um dos grupos de totais dos
+ * A tela "Meus dados → Rankings" (desde 2026-12-10): duas abas, cada uma com o grid de um dos grupos de totais dos
  * currículos no jn_grouper, do maior total para o menor. "Mais visualizados": quantos recrutadores viram cada currículo;
  * "Mais achados por vagas": quantas vagas do bot de suporte acharam cada currículo. Só os currículos ativos entram. O
  * currículo cujo LinkedIn tem a visualização liberada aparece pelo endereço; os demais, pelo id, que não revela o dono.

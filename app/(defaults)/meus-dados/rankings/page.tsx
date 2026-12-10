@@ -1,4 +1,4 @@
-import { ResumeRankings } from '@/presentation/pages/meu-curriculo/rankings/ResumeRankings';
+import { ResumeRankings } from '@/presentation/pages/meus-dados/rankings/ResumeRankings';
 import { Metadata } from 'next';
 import PageTitle from '@/presentation/layouts/page-title';
 import React from 'react';
