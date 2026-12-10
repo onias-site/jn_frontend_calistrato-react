@@ -481,6 +481,14 @@ const saveResume = (stateSkills: any, stateResume: any, stateLanguage: any, stat
         saveResume(stateSkills, stateResume, stateLanguage, stateSalary, stateRegioes, stateOptions, onSaved);
     };
     callbacks[429] = getHandler429('update');
+    // 409 do backend: o endereço do LinkedIn já é de outro currículo (um LinkedIn pertence a um único currículo); nada foi salvo
+    callbacks[409] = () => {
+        PubSub.publish('showMessage', {
+            summary: 'LinkedIn já cadastrado',
+            detail: 'Este endereço de LinkedIn já está sendo usado por outro currículo. Confira o endereço informado.',
+            severity: 'error',
+        });
+    };
     callbacks[200] = () => {
         isUpdate && recordResumeDailyAction(currentEmail(), 'update');
         // callbacks[200] = (responseFromBackEnd: any) => {
