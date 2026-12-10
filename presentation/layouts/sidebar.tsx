@@ -89,7 +89,7 @@ const Sidebar = () => {
                                 <AnimateHeight duration={300} height={isOpen('users') ? 'auto' : 0}>
                                     <ul className="sub-menu text-gray-500">
                                         <li>
-                                            <Link href="/meus-dados/meu-curriculo">{t('about_me')}</Link>
+                                            <Link href="/meus-dados/meu-curriculo">{t('my_resume')}</Link>
                                         </li>
                                         <li>
                                             <Link href="/meus-dados/quem-me-viu">{t('Who viewed me')}</Link>
