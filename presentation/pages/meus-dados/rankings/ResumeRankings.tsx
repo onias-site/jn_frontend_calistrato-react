@@ -7,6 +7,7 @@ import JnAjax from '@/app/JnAjax';
 import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLoggedMessage';
 import { GridPagination, paginate } from '@/presentation/components/source/GridPagination';
 import { SkillsDifferenceModal } from './SkillsDifferenceModal';
+import { PostJobPosting } from './PostJobPosting';
 
 const API = 'http://localhost:8081';
 
@@ -217,6 +218,7 @@ export const ResumeRankings = () => {
                     Para ver como você vai ficar nestes rankings, cadastre seu cv conosco
                 </Link>
             )}
+            <PostJobPosting />
             <Tabs defaultValue="views">
                 {/* numa tela estreita as abas rolam na horizontal em vez de quebrar o nome em duas linhas */}
                 <Tabs.List className="mb-5 flex-nowrap overflow-x-auto">

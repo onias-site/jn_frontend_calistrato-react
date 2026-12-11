@@ -9,6 +9,9 @@ export type JobPostingOfTheResume = {
     // o momento da publicação, em milissegundos
     timestamp: number;
     id: string;
+    // desde 2026-12-10: o postId da vaga, que a denúncia envia, e o link do contato, vazio quando o contato não é um link
+    postId?: string;
+    contactLink?: string;
 };
 
 /** As abas da tela, pelo parâmetro "tab" do endereço: sem ele (ou com outro valor), as vagas compatíveis. */

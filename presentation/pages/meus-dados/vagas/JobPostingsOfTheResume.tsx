@@ -8,6 +8,7 @@ import { NotLoggedMessage } from '@/presentation/components/not-logged/NotLogged
 import { JobPostingOfTheResume, newestPostsFirst, publishedAtLabel, weekLabel } from './resumeJobPostingsData';
 import { JobPostingTextPiece, jobPostingTextPieces } from './jobPostingTextLinks';
 import { WhyISeeThisJobPosting } from './WhyISeeThisJobPosting';
+import { ReportJobPosting } from './ReportJobPosting';
 
 // cada vaga já chega com o texto partido em pedaços de texto e de contato, partido uma vez só, ao carregar
 type JobPostingWithPieces = JobPostingOfTheResume & { pieces: JobPostingTextPiece[] };
@@ -135,7 +136,11 @@ export const JobPostingsOfTheResume = () => {
                 <div key={jobPosting.id} className="panel space-y-2">
                     <div className="text-sm text-gray-600 dark:text-gray-400">Publicada em {publishedAtLabel(jobPosting.timestamp)}</div>
                     <JobPostingText pieces={jobPosting.pieces} />
-                    <WhyISeeThisJobPosting description={jobPosting.description || ''} />
+                    <div className="flex flex-wrap items-center gap-4">
+                        <WhyISeeThisJobPosting description={jobPosting.description || ''} />
+                        {/* só as vagas cujo contato é um link podem ser denunciadas */}
+                        {jobPosting.contactLink && jobPosting.postId && <ReportJobPosting postId={jobPosting.postId} />}
+                    </div>
                 </div>
             ))}
             <GridPagination total={jobPostings.length} page={page} onChange={changePage} />
