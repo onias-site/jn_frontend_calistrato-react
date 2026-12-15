@@ -137,6 +137,8 @@ const RankingGrid = ({
  * Uma leitura só (GET resume/{email}/rankings), que exige login: quem não está logado vê a faixa com o link que abre o
  * modal de login, e a busca é repetida ao entrar.
  */
+const RANKINGS_URI = 'resume/{email}/rankings';
+
 export const ResumeRankings = () => {
     const [situation, setSituation] = useState<Situation>('loading');
     const [rankings, setRankings] = useState<Rankings>({ views: [], jobPostings: [] });
@@ -152,6 +154,8 @@ export const ResumeRankings = () => {
         callbacks[200] = (response: Rankings) => {
             setRankings({ views: response.views || [], jobPostings: response.jobPostings || [], mine: response.mine });
             keepTheCheckbox || setLinkedinShown(!!response.mine?.linkedinAllowed);
+            // a releitura depois do checkbox pode ter chegado antes da gravação assíncrona: não fica guardada
+            keepTheCheckbox && JnAjax.forgetPersistedRequestOfTheUser(RANKINGS_URI, API);
             setSituation('loaded');
         };
         callbacks[401] = () => {
@@ -160,8 +164,8 @@ export const ResumeRankings = () => {
             setSituation('notLogged');
         };
         callbacks['onUnexpectedHttpStatus'] = () => setSituation('error');
-        // GET sem corpo: com {} o jQuery poria "?{}" na URL
-        JnAjax.doAnAjaxRequest('resume/{email}/rankings', callbacks, 'GET', null as any, {}, API);
+        // a resposta 200 fica no localStorage por 1 hora (desde 2026-12-14); mudar o checkbox a descarta
+        JnAjax.doAPersistedRequestOfTheUser(RANKINGS_URI, callbacks, API);
     };
 
     useEffect(() => load(), []);
@@ -178,6 +182,7 @@ export const ResumeRankings = () => {
         callbacks[200] = () => {
             const detail = show ? 'Seu LinkedIn passa a aparecer nos rankings.' : 'Seu LinkedIn deixa de aparecer nos rankings.';
             PubSub.publish('showMessage', { summary: 'Preferência salva', detail });
+            JnAjax.forgetPersistedRequestOfTheUser(RANKINGS_URI, API);
             setTimeout(() => load(true), ASYNC_WRITE_WAIT_MS);
         };
         callbacks[301] = () => undo('Currículo inativo', 'Reative o seu currículo para escolher se o LinkedIn aparece nos rankings.');

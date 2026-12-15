@@ -15,9 +15,10 @@ const loggedEmail = (): string => {
 
 /**
  * O "Fale Conosco": painel flutuante presente em todas as páginas do layout padrão, no canto inferior direito, logo acima
- * do botão de voltar ao topo. Sem login, o botão abre o modal de login e, depois dele, o formulário (tipo, título e
- * mensagem); o X, o Cancelar e a tecla Esc o limpam e fecham. O Enviar grava o ticket (POST /contact-us/{email}, API js,
- * com a sessão) com o último stack trace de JavaScript da aba; o usuário recebe um e-mail e o suporte, o ticket no bot.
+ * do botão de voltar ao topo, só para quem está logado (até 2026-12-14, sem login o botão abria o modal de login e, depois
+ * dele, o formulário). O botão abre o formulário (tipo, título e mensagem); o X, o Cancelar e a tecla Esc o limpam e
+ * fecham. O Enviar grava o ticket (POST /contact-us/{email}, API js, com a sessão) com o último stack trace
+ * de JavaScript da aba; o usuário recebe um e-mail e o suporte, o ticket no bot.
  */
 // a confirmação do envio fica acima do painel do Fale Conosco (300)
 const CONTACT_US_CONFIRMATION_Z_INDEX = 350;
@@ -41,6 +42,26 @@ const ContactUs = () => {
     };
 
     useEffect(listenToUnhandledErrors, []);
+
+    // sem login o "Fale Conosco" nunca aparece (desde 2026-12-14): acompanha a entrada e a saída nesta aba e nas outras
+    const [logged, setLogged] = useState(false);
+    useEffect(() => {
+        // quem sai com o formulário aberto não o encontra aberto ao entrar de novo
+        const readTheLogin = () => {
+            const isLogged = !!loggedEmail();
+            setLogged(isLogged);
+            isLogged || setOpen(false);
+        };
+        readTheLogin();
+        const token = PubSub.subscribe(JnAjax.LOGIN_CHANGED, readTheLogin);
+        const logoutToken = PubSub.subscribe('logout', readTheLogin);
+        const stopListening = JnAjax.onLoginChangedInAnotherTab(readTheLogin);
+        return () => {
+            PubSub.unsubscribe(token);
+            PubSub.unsubscribe(logoutToken);
+            stopListening();
+        };
+    }, []);
 
     const openTheForm = () => {
         const email = loggedEmail();
@@ -119,6 +140,8 @@ const ContactUs = () => {
         // o JnAjax põe no {email} o e-mail da sessão, cru: o filtro do back end lê o caminho sem decodificar o %40
         JnAjax.doAnAjaxRequest('contact-us/{email}', callbacks, 'POST', body, {}, 'http://localhost:8082');
     };
+
+    if (!logged) return null;
 
     return (
         // acima dos modais (o Modal do Mantine fica em 200), para acompanhar também a tela aberta num modal (desde

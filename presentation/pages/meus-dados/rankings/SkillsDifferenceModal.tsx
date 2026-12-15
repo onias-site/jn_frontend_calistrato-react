@@ -60,8 +60,8 @@ export const SkillsDifferenceModal = ({ rankingKey, onClose }: { rankingKey: str
         callbacks[301] = () => setSituation('inactive');
         callbacks[404] = () => setSituation('noResume');
         callbacks['onUnexpectedHttpStatus'] = () => setSituation('error');
-        // GET sem corpo: com {} o jQuery poria "?{}" na URL
-        JnAjax.doAnAjaxRequest(`resume/{email}/rankings/skills-difference?key=${encodeURIComponent(rankingKey)}`, callbacks, 'GET', null as any, {}, API);
+        // a resposta 200 fica no localStorage por 1 hora (desde 2026-12-14)
+        JnAjax.doAPersistedRequestOfTheUser(`resume/{email}/rankings/skills-difference?key=${encodeURIComponent(rankingKey)}`, callbacks, API);
     }, [rankingKey]);
 
     return (

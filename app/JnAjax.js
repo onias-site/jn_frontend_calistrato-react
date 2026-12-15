@@ -179,11 +179,15 @@ export default class JnAjax {
     static PERSISTED_REQUEST_ONE_YEAR = 365 * JnAjax.PERSISTED_REQUEST_LIFETIME;
     static PERSISTED_REQUEST_ONE_HOUR = 60 * 60 * 1000;
 
-    static clearPersistedRequests() {
+    // as respostas de um usuário levam o e-mail dele na chave, depois deste prefixo
+    static PERSISTED_REQUEST_OF_THE_USER_PREFIX = `${JnAjax.PERSISTED_REQUEST_PREFIX}user `;
+
+    // sem keyPrefix descarta tudo o que o doAPersistedRequest e o doAPersistedRequestOfTheUser guardaram
+    static clearPersistedRequests(keyPrefix = JnAjax.PERSISTED_REQUEST_PREFIX) {
         try {
             const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
             for (const key of keys) {
-                if (key.startsWith(JnAjax.PERSISTED_REQUEST_PREFIX)) localStorage.removeItem(key);
+                if (key.startsWith(keyPrefix)) localStorage.removeItem(key);
             }
         } catch (error) {}
     }
@@ -227,6 +231,43 @@ export default class JnAjax {
             original(responseBody, httpStatus);
         };
         JnAjax.doAnAjaxRequest(uri, callbacks, 'GET', null, {}, enviroment);
+    }
+
+    static persistedRequestOfTheUserKey(uri, enviroment, email) {
+        return `${JnAjax.PERSISTED_REQUEST_OF_THE_USER_PREFIX}${email} ${enviroment} ${uri}`;
+    }
+
+    // como o doAPersistedRequest, mas para os dados do usuário logado (GET com sessão; desde 2026-12-14, os da tela
+    // Rankings deste mês): a chave leva o e-mail do login, o 200 fica no localStorage pelo prazo informado (1 hora por
+    // padrão) e a saída do usuário descarta o que foi guardado. Sem login vai ao doAnAjaxRequest, que chama o 401
+    static doAPersistedRequestOfTheUser(uri, callbacks = {}, enviroment = JnAjax.deafultEnviroment, lifetime = JnAjax.PERSISTED_REQUEST_ONE_HOUR) {
+        const getLogin = callbacks['getLogin'] || this.getLogin;
+        const login = getLogin() || {};
+        if (!login.sessionToken || !login.email) {
+            JnAjax.doAnAjaxRequest(uri, callbacks, 'GET', null, {}, enviroment);
+            return;
+        }
+        const key = JnAjax.persistedRequestOfTheUserKey(uri, enviroment, login.email);
+        const original = callbacks[200] || (() => {});
+        const persisted = JnAjax.readPersistedRequest(key);
+        if (persisted) {
+            original(persisted.responseBody, 200);
+            return;
+        }
+        callbacks[200] = (responseBody, httpStatus) => {
+            JnAjax.savePersistedRequest(key, responseBody, lifetime);
+            original(responseBody, httpStatus);
+        };
+        JnAjax.doAnAjaxRequest(uri, callbacks, 'GET', null, {}, enviroment);
+    }
+
+    // descarta a resposta guardada de uma leitura do usuário logado, depois de uma escrita que a deixou velha
+    static forgetPersistedRequestOfTheUser(uri, enviroment = JnAjax.deafultEnviroment) {
+        const login = this.getLogin() || {};
+        if (!login.email) return;
+        try {
+            localStorage.removeItem(JnAjax.persistedRequestOfTheUserKey(uri, enviroment, login.email));
+        } catch (error) {}
     }
 
     static getHandler422 = (response, status) => {
@@ -426,6 +467,7 @@ export default class JnAjax {
             };
 
         localStorage.setItem(JnAjax.LOGIN_KEY, JSON.stringify(loginToSessionStorage));
+        PubSub.publish(JnAjax.LOGIN_CHANGED);
 
         JnAjax.lastLoginTime = new Date().getTime();
 
@@ -465,11 +507,17 @@ export default class JnAjax {
         }
     }
 
+    // avisado nesta aba quando ela entra ou sai (as outras abas sabem pelo onLoginChangedInAnotherTab)
+    static LOGIN_CHANGED = 'loginChanged';
+
+    // a saída também descarta as respostas do usuário guardadas no localStorage (doAPersistedRequestOfTheUser)
     static removeLogin() {
         try {
             localStorage.removeItem(JnAjax.LOGIN_KEY);
             sessionStorage.removeItem(JnAjax.LOGIN_KEY);
         } catch (error) {}
+        JnAjax.clearPersistedRequests(JnAjax.PERSISTED_REQUEST_OF_THE_USER_PREFIX);
+        PubSub.publish(JnAjax.LOGIN_CHANGED);
     }
 
     // avisa quando outra aba entra, sai ou troca de usuário (o evento storage só chega às outras abas, nunca à que
