@@ -2,6 +2,7 @@
 import JnAjax from '@/app/JnAjax';
 import { getTranslation } from '@/i18n';
 import React, { useEffect, useState } from 'react';
+import { DataExclusionRequest } from './DataExclusionRequest';
 
 type Block = { kind: 'title' | 'section' | 'item' | 'paragraph'; text: string };
 
@@ -85,6 +86,8 @@ export const PrivacyPolicy = () => {
             {failed && <p>{NOT_LOADED[language] || NOT_LOADED.english}</p>}
             {!failed && !text && <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary border-l-transparent align-middle"></span>}
             {text && toElements(toBlocks(text))}
+            {/* desde 2026-12-14: pede o token que confirma a exclusão dos dados do e-mail */}
+            <DataExclusionRequest language={language} />
         </div>
     );
 };
