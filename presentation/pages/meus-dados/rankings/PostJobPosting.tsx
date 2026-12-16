@@ -14,8 +14,9 @@ const MAX_LENGTH = 3400;
 
 /**
  * O link "Como influenciar neste ranking?" da tela Rankings deste mês (desde 2026-12-10): abre um modal em que o usuário
- * cola o texto de uma vaga, com um contato para se candidatar (link, e-mail ou WhatsApp desde 2026-12-16; até então só
- * link). "Salvar post de vaga" pede a confirmação das regras (vaga com menos de 24 horas e contato verdadeiro) e grava a
+ * cola o texto de uma vaga, com o link para se candidatar (obrigatório: é por ele que o suporte confere uma denúncia;
+ * e-mail e WhatsApp podem vir junto, mas sozinhos não bastam). "Salvar post de vaga" pede a confirmação das regras (vaga
+ * com menos de 24 horas e link verdadeiro) e grava a
  * vaga pelo mesmo endpoint do motor do /salvarVaga (POST resume/{email}/job-postings, com source=rankingsScreen e sem
  * senioridade: a vaga vale para todas). Um usuário cuja vaga o suporte achou falsa neste mês recebe 429.
  */
@@ -43,7 +44,7 @@ export const PostJobPosting = () => {
             setOpened(false);
         };
         callbacks[400] = () => warn('Texto inválido', `O texto da vaga deve ter de ${MIN_LENGTH} a ${MAX_LENGTH} caracteres.`);
-        callbacks[422] = () => warn('Sem contato', 'Inclua no texto um contato para se candidatar à vaga: o link, um e-mail ou um WhatsApp.');
+        callbacks[422] = () => warn('Sem link de contato', 'Inclua no texto o link para se candidatar à vaga. E-mail e WhatsApp podem vir junto, mas sozinhos não valem.');
         callbacks[429] = () => warn('Postagem bloqueada', 'Uma vaga sua foi denunciada e o suporte confirmou a denúncia: você fica sem postar vagas até o fim deste mês.');
         callbacks[401] = () => {
             JnAjax.setNotLoading()();
@@ -61,8 +62,8 @@ export const PostJobPosting = () => {
             <Modal visible={opened} setVisible={setOpened} title="Como influenciar neste ranking?" size="lg">
                 <div className="space-y-4 text-sm leading-relaxed">
                     <p>
-                        Cole aqui o texto de uma vaga publicada há menos de 24 horas, com um contato para se candidatar (link, e-mail ou
-                        WhatsApp). Ela será gravada e
+                        Cole aqui o texto de uma vaga publicada há menos de 24 horas, com o link para se candidatar (e-mail e WhatsApp
+                        podem vir junto). Ela será gravada e
                         enviada aos currículos que mais atendem às habilidades dela, que sobem no ranking dos que mais recebem vagas.
                     </p>
                     <Textarea
@@ -71,7 +72,7 @@ export const PostJobPosting = () => {
                         autosize
                         minRows={8}
                         maxRows={18}
-                        placeholder="Texto da vaga, com o link, o e-mail ou o WhatsApp para se candidatar"
+                        placeholder="Texto da vaga, com o link para se candidatar"
                     />
                     <div className={`text-xs ${validLength || length == 0 ? 'text-white-dark' : 'text-danger'}`}>
                         {length} caracteres (de {MIN_LENGTH} a {MAX_LENGTH})
@@ -95,7 +96,7 @@ export const PostJobPosting = () => {
                 message={
                     <>
                         <p className="mb-3">
-                            A vaga postada precisa, necessariamente, ter <b>menos de 24 horas de idade</b> e o contato dela precisa ser{' '}
+                            A vaga postada precisa, necessariamente, ter <b>menos de 24 horas de idade</b> e o link dela precisa ser{' '}
                             <b>verdadeiro</b>.
                         </p>
                         <p>
