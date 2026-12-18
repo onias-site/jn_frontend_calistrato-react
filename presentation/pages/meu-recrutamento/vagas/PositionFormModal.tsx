@@ -44,6 +44,9 @@ import {
     formOf,
     frequencyOptions,
     isTechPosition,
+    MOST_SKILLS_OF_ANOTHER_AREA,
+    skillsCountOf,
+    fewSkillsError,
     languageLevelOptions,
     languagesTabErrors,
     optionsTabErrors,
@@ -285,6 +288,8 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
     // o skills/fromText ainda lê a descrição (desde 2026-11-23): o avançar e a aba Habilidades ficam desabilitados e
     // girando, e a aba Vaga só é deixada quando a resposta chega
     const [loadingSkills, setLoadingSkills] = useState(false);
+    // desde 2026-12-17: a descrição (pelo sha1) em que o skills/fromText achou poucas habilidades para a área de tecnologia
+    const [fewSkills, setFewSkills] = useState<{ hash: string; count: number } | null>(null);
     const showTabSkills = (hasTabSkills || loadingSkills) && isTechPosition(form);
     const set = (changes: Partial<PositionForm>) => setForm((current) => ({ ...current, ...changes }));
     // o e-mail que recebe os currículos vem com o do recrutador logado; sem login ao abrir, entra quando ele faz login (a
@@ -294,7 +299,10 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
         if (!loggedEmail || form.resumesEmail) return;
         set({ resumesEmail: loggedEmail });
     }, [loggedEmail]);
-    const fieldErrors = attempted ? positionTabFieldErrors(form) : {};
+    // a área de tecnologia com a descrição em que o skills/fromText achou poucas habilidades (desde 2026-12-17)
+    const fewSkillsErrors = (): string[] =>
+        isTechPosition(form) && fewSkills != null && fewSkills.hash == sha1(form.description.trim()) ? [fewSkillsError(fewSkills.count)] : [];
+    const fieldErrors: any = attempted ? { ...positionTabFieldErrors(form), ...(fewSkillsErrors().length ? { resumeType: fewSkillsErrors()[0] } : {}) } : {};
     // os contatos e o período, na aba Opções desde 2026-11-25: o erro de cada um aparece depois da primeira tentativa de
     // avançar ou salvar
     // o título também, desde 2026-11-25 (já usado, o erro aparece logo)
@@ -333,7 +341,7 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
         // a pendência segura o usuário na aba Vaga (que não a repete em notificação: os campos mostram as suas)
         if (loadingSkills) return [READING_THE_SKILLS];
         setAttempted(true);
-        const errors = [...positionTabErrors(form), ...languagesTabErrors(form)];
+        const errors = [...positionTabErrors(form), ...languagesTabErrors(form), ...fewSkillsErrors()];
         if (errors.length) return errors;
         // só a vaga de Tecnologia da Informação vai ao skills/fromText (e só ela tem a aba Habilidades)
         if (!isTechPosition(form)) return [];
@@ -346,6 +354,15 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
         const requestSkillsToBackEnd = { excludedSkill: skillState.getWordsFromGroup(REQUIRED_SKILLS), text };
         const callbacks: any = {};
         callbacks[200] = (response: any) => {
+            // desde 2026-12-17: com poucas habilidades a vaga não é de tecnologia; o usuário fica na aba Requisitos, com o erro na área
+            const skillsCount = skillsCountOf(response);
+            if (skillsCount <= MOST_SKILLS_OF_ANOTHER_AREA) {
+                setFewSkills({ hash: cacheHash, count: skillsCount });
+                setLoadingSkills(false);
+                notify({ summary: 'Área da vaga', detail: fewSkillsError(skillsCount), severity: 'error' });
+                return;
+            }
+            setFewSkills(null);
             // na vaga simplificada todas as encontradas são obrigatórias
             const groups = simplified ? simplifiedSkillGroupsFromText(response) : skillGroupsFromText(response);
             skillState.setGroups(groups as any, getImplicitSkills);
@@ -374,7 +391,7 @@ export const PositionFormModal = ({ position, onSaved, onCancel, simplified = fa
             // desde 2026-11-25 (antes, "Vaga"): a área, a descrição e os idiomas, que tinham aba própria
             label: 'Requisitos',
             icon: <IconFile className="h-4 w-4" />,
-            getPendingRequirements: () => [...positionTabErrors(form), ...languagesTabErrors(form)],
+            getPendingRequirements: () => [...positionTabErrors(form), ...languagesTabErrors(form), ...fewSkillsErrors()],
             onMoveOnFowardTabs: loadSkillsFromText,
             fieldsShowPendingRequirements: true,
         },

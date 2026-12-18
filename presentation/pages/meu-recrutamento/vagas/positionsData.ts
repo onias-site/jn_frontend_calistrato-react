@@ -584,6 +584,22 @@ export const pendingRequirements = (form: PositionForm, creating: boolean, now: 
 /** Como no currículo, só a vaga de tecnologia (área 1) tem a aba Habilidades. */
 export const isTechPosition = (form: PositionForm) => form.resumeType == '1';
 
+/**
+ * Desde 2026-12-17: a vaga de tecnologia da informação precisa de mais habilidades na descrição do que este limite (o
+ * mesmo do backend, VisBusinessClassifyTheAreaOfTheJobPosting.MOST_SKILLS_OF_ANOTHER_AREA, que recusa a vaga com 422).
+ */
+export const MOST_SKILLS_OF_ANOTHER_AREA = 3;
+
+/** Quantas habilidades diferentes o skills/fromText achou na descrição: as encontradas e as já arrastadas para as obrigatórias. */
+export const skillsCountOf = (response: any) => {
+    const found = [...((response && response.skill) || []), ...((response && response.excludedSkill) || [])];
+    return new Set(found.map((item: any) => item.skill)).size;
+};
+
+/** O erro da área de tecnologia com poucas habilidades na descrição. */
+export const fewSkillsError = (count: number) =>
+    `Uma vaga de tecnologia da informação precisa de mais de ${MOST_SKILLS_OF_ANOTHER_AREA} habilidades na descrição, e nesta foram encontradas ${count}. Escolha outra área ou descreva as tecnologias da vaga.`;
+
 // os nomes e as categorias de VisPositionSkillTypes e VisPositionSkillCategories no backend
 export const REQUIRED_SKILLS = 'skillsFromResume';
 export const DESIRED_SKILLS = 'shouldSkills';

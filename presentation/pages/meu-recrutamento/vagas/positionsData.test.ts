@@ -1,4 +1,6 @@
 import {
+    MOST_SKILLS_OF_ANOTHER_AREA,
+    skillsCountOf,
     TITLE_IN_USE,
     changeExpiration,
     currentYearMonth,
@@ -292,5 +294,17 @@ describe('hora da divulgação nos grupos (desde 2026-12-02)', () => {
         expect(publishingHourOptions).toHaveLength(24);
         expect(publishingHourOptions[0]).toEqual({ value: '0', label: '00:00' });
         expect(publishingHourOptions[23]).toEqual({ value: '23', label: '23:00' });
+    });
+});
+
+describe('skillsCountOf (desde 2026-12-17, a area de tecnologia precisa de mais de 3 habilidades)', () => {
+    it('conta cada habilidade uma vez, das encontradas e das obrigatorias ja arrastadas', () => {
+        const response = { skill: [{ skill: 'JAVA' }, { skill: 'DOCKER' }], excludedSkill: [{ skill: 'JAVA' }, { skill: 'SPRING BOOT' }] };
+        expect(skillsCountOf(response)).toBe(3);
+        expect(skillsCountOf(response) <= MOST_SKILLS_OF_ANOTHER_AREA).toBe(true);
+    });
+    it('sem nenhuma lista, zero', () => {
+        expect(skillsCountOf({})).toBe(0);
+        expect(skillsCountOf({ skill: [{ skill: 'A' }, { skill: 'B' }, { skill: 'C' }, { skill: 'D' }] }) > MOST_SKILLS_OF_ANOTHER_AREA).toBe(true);
     });
 });
